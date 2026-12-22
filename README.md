@@ -1,23 +1,47 @@
-# Cuando sea grande: Doctor (APK independiente; etiqueta del launcher: «Doctor»)
+![Cuando sea grande: Doctor](docs/banner.jpg)
 
-> Hecho por un papá para su hijo. Si les sirvió, invítenme un café: https://ko-fi.com/andrwv
+# Cuando sea grande: Doctor
 
-App de juego "doctor" para niños. Sin servidor ni cuentas: todo vive en el aparato (localStorage del WebView). Única salida a la red: aviso de versión nueva (INTERNET, solo desde Java, 1 GET anónimo/día a la API de releases de GitHub; el WebView sigue bloqueado a la red).
-- Web: `app/src/main/assets/www/` (HTML/CSS/JS vanilla, fuentes locales). La app la sirve desde `https://consultorio.local/` interceptando requests (nada sale a la red).
-- Android: `MainActivity` (WebView + puentes), `Camara` (Camera2 -> frames al WebView), `RecetaProvider` (compartir PNG/JSON).
-- Compilar: `JAVA_HOME=~/Android/jdk ANDROID_HOME=~/Android/Sdk ./gradlew --offline assembleRelease` -> `consultorio.apk`.
-- Firma: `~/Android/keys/consultorio.{jks,properties}` (fuera del repo; guárdala: sin ella no se puede actualizar la APK instalada).
-- Primera vez: nombre + PIN de 4 números. Ajustes (PIN): doctor/lema/cédula/logo, pacientes, frases de recetas, tratamientos (agregar/quitar/renombrar), sonido/voz, exportar/importar config, cambiar PIN.
-- No hay recuperación de PIN: Ajustes del sistema > Apps > Consultorio > Borrar datos (borra también config y recetas).
+> Hecho por un papá para su hijo. Si les sirvió, [invítenme un café](https://ko-fi.com/andrwv).
 
-## iPhone / iPad (versión web instalable)
-La misma carpeta `app/src/main/assets/www/` se publica en GitHub Pages (workflow `.github/workflows/pages.yml`) como PWA; no hay copia del código.
-1. Abre el enlace de Pages del proyecto en **Safari** (en iPhone/iPad otros navegadores no instalan apps web).
-2. Toca **Compartir → Agregar a pantalla de inicio**.
-- La configuración (nombre, pacientes, recetas, PIN) vive **solo en ese aparato y en ese navegador/app instalada**; si borras los datos de Safari o la app, se pierde. Haz un respaldo con **Ajustes → Datos → Exportar configuración**.
-- La cámara (Rayos X, foto del logo) necesita el enlace **HTTPS**; sin permiso, la app sigue funcionando sin cámara.
-- Al publicar cambios, sube `VERSION` en `sw.js` para que las copias instaladas se actualicen.
+Mi morro de kínder quería jugar al doctor con nosotros, no solo en una pantalla. Así nació esto: la tablet es su consultorio, la familia son los pacientes de verdad, y él firma la receta con el dedo. Quedó tan bien que lo limpié para que cualquier familia lo configure a su gusto.
 
-## Internet y privacidad (lo que declara la app)
-La APK pide INTERNET para **una sola cosa**: una vez al día consulta si existe una versión nueva (GET anónimo a la API de releases de GitHub). Nada más sale del aparato salvo lo que la familia decida compartir. GitHub ve la dirección de red del aparato, como en cualquier consulta. El aviso aparece solo dentro de Ajustes (tras el PIN). Está dicho también en Ajustes → Acerca de. El Ko-fi solo aparece ahí, nunca en pantallas de niño.
-Las fuentes (Gochi Hand, Patrick Hand) van en `www/fonts/` con sus licencias OFL.
+## Jugar ahora
+
+- **En el navegador (Android, iPhone, iPad, computadora):** https://andrwvaz2.github.io/consultorio-doctor/
+  En iPhone/iPad, ábrelo en Safari y toca **Compartir → Agregar a pantalla de inicio** para instalarlo como app.
+- **Android (APK):** [descarga la última versión](https://github.com/andrwvaz2/consultorio-doctor/releases/latest). Android va a avisar que es de origen desconocido; es normal, no está en Play Store todavía.
+
+La primera vez pide el nombre del doctor y un PIN de 4 números para los ajustes de papás. Todo se configura: pacientes, logo con foto, frases de la receta, tratamientos.
+
+## Así se juega
+
+Sala de espera con la familia, tarjetas de síntomas con dibujos, rayos X con la cámara de la tablet, tratamiento a elegir (paleta de hielo, sopita, besito), receta firmada con el dedo y lista para compartir como imagen. Paciente curado, estrellita, y a otra cosa: el juego termina, no te deja pegado.
+
+| Inicio | Sala de espera | Tratamiento |
+|---|---|---|
+| ![Inicio](docs/inicio.jpg) | ![Sala de espera](docs/sala-espera.jpg) | ![Tratamiento](docs/tratamiento.jpg) |
+
+| Receta firmada | Paciente curado | Ajustes |
+|---|---|---|
+| ![Receta](docs/receta.jpg) | ![Paciente curado](docs/paciente-curado.jpg) | ![Ajustes](docs/ajustes.jpg) |
+
+## Lo que creemos
+
+- **El juego termina.** Nada de rachas, recompensas infinitas ni «vuelve mañana».
+- **Se juega con alguien.** La pantalla es el consultorio; los pacientes son de verdad.
+- **No se vende nada.** Sin anuncios, sin compras, sin notificaciones. El Ko-fi vive solo en ajustes de papás.
+- **Calma.** Colores de crayón, papel crema, pocos estímulos. Nada de neón parpadeante.
+- **Deciden los papás.** PIN para ajustes, y todo vive en el aparato: sin cuentas, sin rastreo. La única salida a la red es una consulta al día para saber si hay versión nueva, y está declarada en la app.
+
+No voy a afirmar que esto hace más inteligente a su hijo. No lo sé. Lo que sí sé es que mi hijo me pide jugar, firma sus recetas y se ríe. Con eso me basta.
+
+## Para quien quiera ver el código
+
+App web vanilla (HTML/CSS/JS) en `app/src/main/assets/www/`, empaquetada como APK con un WebView y puentes nativos para cámara y compartir, y publicada como PWA en GitHub Pages desde la misma carpeta. Fuentes Gochi Hand y Patrick Hand con licencia OFL en `www/fonts/`.
+
+## Café
+
+Si les sirvió y quieren invitarme un café: https://ko-fi.com/andrwv
+
+Los mejores tokens gastados.
