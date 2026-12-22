@@ -40,7 +40,7 @@
 
 <main id="home" class="pantalla activa">
   <div class="aviso-ver" id="avisoVer" hidden><span>Hay una versión nueva del consultorio</span><button class="chip verde" id="verAbrir">Ver novedades</button><button class="x" id="verCerrar" aria-label="Cerrar">×</button></div>
-  <div class="aro"><img id="logoImg" src="logo.png" alt="">
+  <div class="aro"><img id="logoImg" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
     <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
   <div class="eyebrow">CONSULTORIO</div>
   <h1 class="gigante manuscrito" id="hNombre"></h1>
@@ -89,7 +89,7 @@
 <main id="receta" class="pantalla">
   <button class="atras" data-ir="tratamiento" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <div class="papel" id="papel">
-    <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="">
+    <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
       <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
       <div><div class="eyebrow">CONSULTORIO</div><h3 class="manuscrito" id="rNombre"></h3><p class="lema" id="rLema"></p></div></div>
     <div class="datos"><span>Paciente: <b id="rPac"></b></span><span id="rFecha"></span></div>

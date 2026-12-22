@@ -169,9 +169,10 @@ $('#borrarFirma').onclick=()=>{firma=[];pintaFirma()};
 function pideFirma(){const b=$('#padBox');b.classList.remove('pide');void b.offsetWidth;b.classList.add('pide');b.scrollIntoView({block:'center'});$('#msg').textContent='¡Primero firma aquí, doctor!';Snd.voz('¡Primero firma, doctor!')}
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente,lineas,placas,fecha,firma}=s;
-  await Promise.all([document.fonts.load('60px Gochi'),document.fonts.load('34px Patrick')]);
-  const logo=await loadImg(logoSrc()),fotos=await Promise.all(placas.map(p=>loadImg(p.img)));
-  const W=900,M=50,cv=document.createElement('canvas'),x=cv.getContext('2d');x.font='36px Patrick';const maxw=W-2*M-70;
+  // Si un archivo de fuente falta o tarda (hosting, red), document.fonts.load RECHAZA con NetworkError: no debe tumbar la receta.
+  if(document.fonts)await Promise.race([Promise.all(['60px Gochi','34px Patrick'].map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]);
+  const logo=(await loadImg(logoSrc()))||(cfg.logo?null:await loadImg('logo.svg').then(i=>{if(!i)return null;const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);return c})),fotos=await Promise.all(placas.map(p=>loadImg(p.img)));
+  const W=900,M=50,cv=document.createElement('canvas'),x=cv.getContext('2d');x.font='36px Patrick,sans-serif';const maxw=W-2*M-70;
   const wrap=t=>{const o=[];let cur='';for(const w of t.split(' ')){const tt=cur?cur+' '+w:w;if(x.measureText(tt).width>maxw&&cur){o.push(cur);cur=w}else cur=tt}o.push(cur);return o};
   const L=lineas.map(wrap),nl=L.reduce((a,l)=>a+l.length,0),filas=Math.ceil(placas.length/5);
   const H=Math.round(560+nl*48+L.length*12+filas*200+(filas?60:0)+260);cv.width=W;cv.height=H;
@@ -179,27 +180,29 @@ async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente
   x.fillStyle='#fff';x.strokeStyle='#4aa8e0';x.lineWidth=9;x.beginPath();x.roundRect(20,20,W-40,H-40,28);x.fill();x.stroke();
   const cx=M+85,cy=M+95;[[78,'#ffc933',13],[69,'#ef5b4b',10],[61,'#4aa8e0',6]].forEach(([r,c,l])=>{x.strokeStyle=c;x.lineWidth=l;x.beginPath();x.ellipse(cx,cy,r,r*.985,.2,0,7);x.stroke()});
   x.save();x.beginPath();x.arc(cx,cy,56,0,7);x.clip();if(logo){const q=Math.min(logo.width,logo.height);x.drawImage(logo,(logo.width-q)/2,(logo.height-q)/2,q,q,cx-56,cy-56,112,112)}x.restore();
-  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='#8e5bc0';x.font='24px Patrick';if('letterSpacing' in x)x.letterSpacing='7px';x.fillText('CONSULTORIO',M+195,cy-45);if('letterSpacing' in x)x.letterSpacing='0px';
-  let fs=86;const ancho=W-M-(M+195);const medir=()=>{x.font=fs+'px Gochi';return[...cfg.nombre].reduce((a,ch)=>a+x.measureText(ch).width+(ch===' '?10:0),0)};while(fs>40&&medir()>ancho)fs-=4;
-  x.font=fs+'px Gochi';let tx=M+195,ci=0;for(const ch of cfg.nombre){x.fillStyle=ch===' '?'#000':COLS[ci++%5];x.fillText(ch,tx,cy+25);tx+=x.measureText(ch).width+(ch===' '?10:0)}
-  x.fillStyle='#6b5a50';x.font='26px Patrick';let sub=cfg.lema+' · '+cfg.cedula;while(x.measureText(sub).width>ancho&&sub.length>10)sub=sub.slice(0,-2);x.fillText(sub,M+195,cy+68);
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='#8e5bc0';x.font='24px Patrick,sans-serif';if('letterSpacing' in x)x.letterSpacing='7px';x.fillText('CONSULTORIO',M+195,cy-45);if('letterSpacing' in x)x.letterSpacing='0px';
+  let fs=86;const ancho=W-M-(M+195);const medir=()=>{x.font=fs+'px Gochi,cursive';return[...cfg.nombre].reduce((a,ch)=>a+x.measureText(ch).width+(ch===' '?10:0),0)};while(fs>40&&medir()>ancho)fs-=4;
+  x.font=fs+'px Gochi,cursive';let tx=M+195,ci=0;for(const ch of cfg.nombre){x.fillStyle=ch===' '?'#000':COLS[ci++%5];x.fillText(ch,tx,cy+25);tx+=x.measureText(ch).width+(ch===' '?10:0)}
+  x.fillStyle='#6b5a50';x.font='26px Patrick,sans-serif';let sub=cfg.lema+' · '+cfg.cedula;while(x.measureText(sub).width>ancho&&sub.length>10)sub=sub.slice(0,-2);x.fillText(sub,M+195,cy+68);
   let y=M+215;x.fillStyle='#ef5b4b';x.beginPath();x.roundRect(M,y,W-2*M,8,4);x.fill();
-  y+=62;x.fillStyle='#3b2f2a';x.font='38px Patrick';x.fillText('Paciente:',M,y);const pw=x.measureText('Paciente: ').width;x.fillStyle='#8e5bc0';x.font='50px Gochi';x.fillText(paciente,M+pw,y+2);
-  x.fillStyle='#3b2f2a';x.font='34px Patrick';x.textAlign='right';x.fillText(fecha,W-M,y);x.textAlign='left';
-  y+=130;x.save();x.translate(M+10,y);x.rotate(-.07);x.fillStyle='#ef5b4b';x.font='150px Gochi';x.fillText('Rx',0,0);x.restore();
-  y+=20;x.font='36px Patrick';L.forEach(ls=>{ls.forEach((t,i)=>{y+=48;if(i===0){x.fillStyle='#58b947';x.beginPath();x.arc(M+22,y-12,8,0,7);x.fill()}x.fillStyle='#3b2f2a';x.fillText(t,M+52,y)});y+=12});
-  if(placas.length){y+=40;x.fillStyle='#8e5bc0';x.font='42px Gochi';x.fillText('Rayos X',M,y);y+=20;
+  y+=62;x.fillStyle='#3b2f2a';x.font='38px Patrick,sans-serif';x.fillText('Paciente:',M,y);const pw=x.measureText('Paciente: ').width;x.fillStyle='#8e5bc0';x.font='50px Gochi,cursive';x.fillText(paciente,M+pw,y+2);
+  x.fillStyle='#3b2f2a';x.font='34px Patrick,sans-serif';x.textAlign='right';x.fillText(fecha,W-M,y);x.textAlign='left';
+  y+=130;x.save();x.translate(M+10,y);x.rotate(-.07);x.fillStyle='#ef5b4b';x.font='150px Gochi,cursive';x.fillText('Rx',0,0);x.restore();
+  y+=20;x.font='36px Patrick,sans-serif';L.forEach(ls=>{ls.forEach((t,i)=>{y+=48;if(i===0){x.fillStyle='#58b947';x.beginPath();x.arc(M+22,y-12,8,0,7);x.fill()}x.fillStyle='#3b2f2a';x.fillText(t,M+52,y)});y+=12});
+  if(placas.length){y+=40;x.fillStyle='#8e5bc0';x.font='42px Gochi,cursive';x.fillText('Rayos X',M,y);y+=20;
     placas.forEach((p,i)=>{const px=M+(i%5)*160,py=y+Math.floor(i/5)*200;x.fillStyle='#101418';x.strokeStyle='#ffc933';x.lineWidth=6;x.beginPath();x.roundRect(px,py,140,140,16);x.fill();x.stroke();
       if(fotos[i]){x.save();x.beginPath();x.roundRect(px+6,py+6,128,128,12);x.clip();x.drawImage(fotos[i],px+6,py+6,128,128);x.restore()}
       else{x.save();x.translate(px+14,py+14);x.scale(1.12,1.12);x.strokeStyle='#fffaf0';x.lineWidth=2.2;x.lineJoin='round';p.d.forEach(d=>{const q=new Path2D(d);x.fillStyle='#101418';x.fill(q);x.stroke(q)});x.restore()}
-      x.fillStyle='#3b2f2a';x.font='26px Patrick';x.textAlign='center';x.fillText(p.parte,px+70,py+168);x.textAlign='left'});y+=filas*200}
+      x.fillStyle='#3b2f2a';x.font='26px Patrick,sans-serif';x.textAlign='center';x.fillText(p.parte,px+70,py+168);x.textAlign='left'});y+=filas*200}
   y+=30;const fx=W-M-440,fw=420,fh=175;trazos(x,firma,fx,y,fw,fh,8);
   x.strokeStyle='#4aa8e0';x.lineWidth=5;x.beginPath();x.moveTo(fx-10,y+fh+8);x.lineTo(fx+fw+10,y+fh+4);x.stroke();
-  x.save();x.translate(W-M-30,y+fh+66);x.rotate(-.05);x.textAlign='right';x.fillStyle='#4aa8e0';x.font='64px Gochi';x.fillText('Dr. '+cfg.nombre.replace(/^(doctor|doctora|dr\.?|dra\.?)\s+/i,'').slice(0,14),0,0);x.restore();
+  x.save();x.translate(W-M-30,y+fh+66);x.rotate(-.05);x.textAlign='right';x.fillStyle='#4aa8e0';x.font='64px Gochi,cursive';x.fillText('Dr. '+cfg.nombre.replace(/^(doctor|doctora|dr\.?|dra\.?)\s+/i,'').slice(0,14),0,0);x.restore();
   return cv.toDataURL('image/png')}
 // Navegadores viejos / integrados (Facebook, etc.) no traen roundRect: sin él la receta ni se dibujaba.
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
   r=Math.min(Array.isArray(r)?r[0]||0:r||0,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.ellipse)CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry,rot,a0,a1,ccw){
+  this.save();this.translate(x,y);this.rotate(rot);this.scale(rx,ry);this.arc(0,0,1,a0,a1,ccw);this.restore()};
 const enAppIntegrada=()=>/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Snapchat|TikTok|Line\/|Twitter/i.test(navigator.userAgent);
 // Última red de seguridad: mostrar el archivo en pantalla para guardarlo a mano (nunca un callejón sin salida)
 function modalGuardar(url,nombre,mime,datos){document.querySelector('.modal-guardar')?.remove();
@@ -224,7 +227,7 @@ async function compartirPNG(dataUrl,nombre,mime='image/png'){const b64=dataUrl.s
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'x';
 $('#compartir').onclick=async()=>{if(!firma.length)return pideFirma();$('#msg').textContent='Preparando la receta…';
   try{const png=await recetaPNG();window.__ultimaReceta=png;await compartirPNG(png,`receta-${slug(paciente)}-${new Date().toISOString().slice(0,10)}.png`);$('#msg').textContent='¡Receta lista para compartir!'}
-  catch{$('#msg').textContent='Uy, no pude preparar la receta. ¡Intenta otra vez!'}};
+  catch(e){console.error(e);$('#msg').textContent='Uy, no pude preparar la receta (código: '+((e&&e.name)||'error')+'). ¡Intenta otra vez!'}};
 $('#imprimir').onclick=()=>{if(window.Consultorio&&Consultorio.imprimir){$('#msg').textContent='';Consultorio.imprimir()}else window.print()};
 $('#curado').onclick=()=>{if(!firma.length)return pideFirma();
   localStorage.setItem('consultorio.estrellas',(LS('consultorio.estrellas')||0)+1);
@@ -237,7 +240,7 @@ function listarRecetas(){const c=$('#recetasLista');c.innerHTML='';const rs=LS('
     r.lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;u.append(li)});d.append(s,u);
     if(r.placas&&r.placas.length){const p=document.createElement('div');p.className='placas';p.innerHTML=r.placas.map(figPlaca).join('');d.append(p)}
     const a=document.createElement('div');a.className='acc';const b=document.createElement('button');b.className='chip azul';b.textContent='Compartir';
-    b.onclick=async()=>{try{const png=await recetaPNG(r);await compartirPNG(png,`receta-${slug(r.paciente)}.png`)}catch{aviso('No pude preparar la receta')}};a.append(b);d.append(a);c.append(d)})}
+    b.onclick=async()=>{try{const png=await recetaPNG(r);await compartirPNG(png,`receta-${slug(r.paciente)}.png`)}catch(e){console.error(e);aviso('No pude preparar la receta (código: '+((e&&e.name)||'error')+')')}};a.append(b);d.append(a);c.append(d)})}
 
 // ---------- ajustes (solo con PIN) ----------
 const sv=()=>{guardar()};

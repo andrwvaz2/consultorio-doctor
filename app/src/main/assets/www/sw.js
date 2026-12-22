@@ -1,10 +1,11 @@
 // Service worker de la versión web (PWA). Sube VERSION cada vez que cambie cualquier archivo de la app.
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const CACHE = 'consultorio-' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'dibujos.js', 'sonidos.js', 'logo.png', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'fonts/GochiHand-Regular.ttf', 'fonts/PatrickHand-Regular.ttf'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+// un archivo faltante (404) no debe impedir instalar el resto
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('consultorio-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
