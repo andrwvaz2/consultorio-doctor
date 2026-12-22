@@ -1,4 +1,7 @@
 # Cuando sea grande: Doctor (APK independiente; etiqueta del launcher: «Doctor»)
+
+> Hecho por un papá para su hijo. Si les sirvió, invítenme un café: https://ko-fi.com/andrwv
+
 App de juego "doctor" para niños. Sin servidor ni cuentas: todo vive en el aparato (localStorage del WebView). Única salida a la red: aviso de versión nueva (INTERNET, solo desde Java, 1 GET anónimo/día a la API de releases de GitHub; el WebView sigue bloqueado a la red).
 - Web: `app/src/main/assets/www/` (HTML/CSS/JS vanilla, fuentes locales). La app la sirve desde `https://consultorio.local/` interceptando requests (nada sale a la red).
 - Android: `MainActivity` (WebView + puentes), `Camara` (Camera2 -> frames al WebView), `RecetaProvider` (compartir PNG/JSON).
