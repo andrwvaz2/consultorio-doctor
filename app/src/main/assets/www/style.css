@@ -187,3 +187,8 @@ html{touch-action:manipulation}
 .kofi{max-width:620px;width:100%;background:#fff1b0;border:4px solid var(--sun);border-radius:26px 20px 28px 22px/22px 28px 20px 26px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .kofi p{margin:0;font:28px/1.15 var(--f-titulo)}.chico{font-size:20px;color:#6b5a50;margin:0}
 .enlaces a b{margin-left:.3em}
+
+#bienvenida{justify-content:center;gap:14px}
+#bienvenida h2{margin:0}.bien-msg{font:34px/1.15 var(--f-titulo);color:var(--coral);margin:0}
+.bien-fam{max-width:34ch;margin:0;font-size:26px}
+#bienvenida #kofiB{opacity:.9}

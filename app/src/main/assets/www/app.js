@@ -318,7 +318,8 @@ function importar(o){if(!o||o.app!=='consultorio'||o.v!==1)throw 0;
   cfg={...cfg,nombre:txt(o.nombre,24,cfg.nombre)||cfg.nombre,lema:txt(o.lema,48,cfg.lema),cedula:txt(o.cedula,32,cfg.cedula),logo,pacientes:pacs,sintomas:sint,tratamientos:trat,sonido:o.sonido!==false,voz:o.voz!==false};guardar()}
 $('#cfgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importar(JSON.parse(await f.text()));aviso('¡Configuración importada!');pintaAjustes()}catch{aviso('Ese archivo no es una configuración de Consultorio')}};
 
-$('#kofi').onclick=()=>{const u='https://ko-fi.com/andrwv';if(window.Consultorio&&Consultorio.abrir)Consultorio.abrir(u);else window.open(u,'_blank','noopener')};
+const abreKofi=()=>{const u='https://ko-fi.com/andrwv';if(window.Consultorio&&Consultorio.abrir)Consultorio.abrir(u);else window.open(u,'_blank','noopener')};
+$('#kofi').onclick=abreKofi;$('#kofiB').onclick=abreKofi;
 // ---------- logo: galería o cámara + recorte en círculo ----------
 let recImg=null,rec={x:0,y:0,s:1,base:1};const rcv=$('#recCv'),rcx=rcv.getContext('2d');
 function pintaRec(){rcx.fillStyle='#fff';rcx.fillRect(0,0,320,320);if(!recImg)return;const s=rec.base*rec.s;rcx.drawImage(recImg,rec.x-recImg.width*s/2+160,rec.y-recImg.height*s/2+160,recImg.width*s,recImg.height*s)}
@@ -351,4 +352,7 @@ $('#verAbrir').onclick=()=>{if(novedad&&window.Consultorio&&Consultorio.abrir)Co
 try{if(window.Consultorio&&Consultorio.novedad){const n=Consultorio.novedad();if(n){const [t,u]=JSON.parse(n);novedad={tag:t,url:u}}}}catch{}
 // ---------- arranque ----------
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Snd.parar()});
-ir(cfg.listo?'home':'setup');
+// Bienvenida: una sola vez por instalación (también para quien ya había configurado). La marca vive fuera de las claves 'consultorio.*' para que "borrar todo" no la repita.
+const sigPaso=()=>ir(cfg.listo?'home':'setup');
+$('#bienOk').onclick=()=>{try{localStorage.setItem('visto.bienvenida','1')}catch{}sigPaso()};
+if(localStorage.getItem('visto.bienvenida'))sigPaso();else ir('bienvenida');
