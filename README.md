@@ -6,6 +6,16 @@ Es su consultorio en la tablet. Escoge al paciente en la sala de espera, marca l
 
 La versión de mi hijo es solo suya, con su cara y su familia. Esta es la limpia y configurable, para que cada quien la adapte a su morro.
 
+## Así se ve
+
+| Inicio | Sala de espera | Receta firmada |
+|---|---|---|
+| ![Inicio](docs/inicio.jpg) | ![Sala de espera](docs/sala-espera.jpg) | ![Receta](docs/receta.jpg) |
+
+| Configuración | Ajustes de papás | Paciente curado |
+|---|---|---|
+| ![Configuración](docs/configuracion.jpg) | ![Ajustes](docs/ajustes.jpg) | ![Paciente curado](docs/paciente-curado.jpg) |
+
 ## Descargar
 
 **[Descargar la APK](https://github.com/andrwvaz2/consultorio-doctor/releases/latest)**
