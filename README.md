@@ -2,8 +2,6 @@
 
 # Cuando sea grande: Doctor
 
-> Hecho por un papá para su hijo. Si les sirvió, [invítenme un café](https://ko-fi.com/andrwv).
-
 Mi hijo, en kínder, quería jugar al doctor con nosotros, no solo frente a una pantalla. Así nació esto: la tablet es su consultorio, la familia son los pacientes de verdad, y él firma la receta con el dedo. Quedó tan bien que lo preparé para que cualquier familia lo configure a su gusto.
 
 ## Jugar ahora
