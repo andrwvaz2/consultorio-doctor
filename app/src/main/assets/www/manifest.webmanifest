@@ -1,6 +1,6 @@
 {
-  "name": "Consultorio",
-  "short_name": "Consultorio",
+  "name": "Cuando sea grande: Doctor",
+  "short_name": "Doctor",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

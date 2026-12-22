@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es-MX"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#faf3e3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Consultorio">
-<title>Consultorio</title>
+<meta name="apple-mobile-web-app-title" content="Doctor">
+<title>Cuando sea grande: Doctor</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="crayon" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
@@ -39,10 +39,9 @@
 </main>
 
 <main id="home" class="pantalla activa">
-  <div class="aviso-ver" id="avisoVer" hidden><span>Hay una versión nueva del consultorio</span><button class="chip verde" id="verAbrir">Ver novedades</button><button class="x" id="verCerrar" aria-label="Cerrar">×</button></div>
   <div class="aro"><img id="logoImg" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
     <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
-  <div class="eyebrow">CONSULTORIO</div>
+  <div class="eyebrow marca">Cuando sea grande: Doctor</div>
   <h1 class="gigante manuscrito" id="hNombre"></h1>
   <p class="lema" id="hLema"></p>
   <button class="pill" data-ir="espera">A curar pacientes</button>
@@ -118,7 +117,23 @@
 <main id="ajustes" class="pantalla">
   <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <div class="eyebrow">SOLO PARA PAPÁS</div><h2>Ajustes</h2>
+  <div class="aviso-ver" id="avisoVer" hidden><span>Hay una versión nueva del consultorio</span><button class="chip verde" id="verAbrir">Ver novedades</button><button class="x" id="verCerrar" aria-label="Cerrar">×</button></div>
   <div class="aj" id="ajForm"></div>
+</main>
+
+<main id="acerca" class="pantalla">
+  <button class="atras" data-ir="ajustes" aria-label="Volver a Ajustes"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">SOLO PARA PAPÁS</div><h2>Acerca de</h2>
+  <img class="marca-img" src="marca.svg" alt="Cuando sea grande: un niño se mide junto a un crayón gigante">
+  <div class="texto-acerca">
+    <p>No voy a afirmar que esta aplicación hará más listo a su hijo. No lo sé. Nadie puede asegurarlo desde una pantalla.</p>
+    <p>Lo que sí sé es que mi hijo disfruta jugando a ser doctor, y que quise darle un lugar tranquilo para hacerlo: sin anuncios, sin cuentas y sin rastreo.</p>
+    <p>Lo que se escribe, se dibuja o se firma aquí permanece en el dispositivo, salvo lo que usted decida compartir.</p>
+    <p class="aparte"><b>Internet, con franqueza.</b> En Android, una vez al día, la aplicación consulta si existe una versión nueva. Nada más sale del dispositivo, salvo lo que usted decida compartir; esa consulta no lleva nada de lo que usted o su hijo hayan escrito. Como en cualquier consulta por internet, el servidor que responde (GitHub) ve la dirección de red del aparato. La versión web solo descarga sus archivos del sitio donde está publicada.</p>
+    <p class="firma-papa">— Un papá</p>
+  </div>
+  <div class="kofi"><p>Hecho por un papá para su hijo. Si les sirvió, invítenme un café.</p><button type="button" class="chip verde" id="kofi">Invitar un café (Ko-fi)</button><p class="chico">Es opcional y la aplicación sigue igual.</p></div>
+  <p class="chico" id="verTxt"></p>
 </main>
 
 <main id="recorte" class="pantalla recorte">

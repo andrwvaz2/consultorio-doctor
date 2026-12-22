@@ -39,13 +39,14 @@ let edad='',paciente='',pid='',sel=new Set(),selT=new Set(),lineas=[],fecha='',p
 // ---------- navegación ----------
 function ir(id){if(id!=='xray'&&id!=='logocam'&&typeof cam!=='undefined')cam.detener();
   document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('activa',p.id===id));scrollTo(0,0);
-  if(id==='home'){aplica();pintaAviso()}
+  if(id==='home')aplica();
   if(id==='tratamiento')pintaTrat();
   if(id==='espera')pintaPacientes();
   if(id==='estrellas'){const n=LS('consultorio.estrellas')||0;$('#nEstrellas2').textContent=n?n+(n===1?' estrellita':' estrellitas'):'Aún no hay estrellitas';
     $('#estrellasLista').innerHTML=Array(Math.min(n,60)).fill(ESTRELLA).join('')}
   if(id==='recetas')listarRecetas();
-  if(id==='ajustes')pintaAjustes()}
+  if(id==='ajustes'){pintaAjustes();pintaAviso()}
+  if(id==='acerca'){const v=window.Consultorio&&Consultorio.version?Consultorio.version():'';$('#verTxt').textContent=v?'Versión '+v:'Versión web'}}
 const ESTRELLA='<svg viewBox="0 0 24 24" style="filter:url(#crayon)"><path d="M12 2.5L14.8 8.8L21.5 9.5L16.5 14L18 20.7L12 17.2L6 20.7L7.5 14L2.5 9.5L9.2 8.8Z" fill="#ffc933" stroke="#3b2f2a" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)ir(b.dataset.ir)});
 // botón atrás de Android: devuelve true si la app lo manejó
@@ -99,9 +100,10 @@ $('#corazon').onclick=()=>{const stop=Snd.latido(5);overlay(CORAZON,'Escuchando 
 function termometro(){overlay(svgIcono('fiebre'),'36.0 °C','fiebre',3800);let T=36.0;
   const iv=setInterval(()=>{T=Math.min(38.5,+(T+.1).toFixed(1));$('#ovTexto').textContent=T.toFixed(1)+' °C';if(Math.round(T*10)%5===0)Snd.pip();
     if(T>=38.5){clearInterval(iv);Snd.pip(2600);setTimeout(()=>Snd.pip(2600),200)}},120);setTimeout(()=>clearInterval(iv),3800)}
+const sinMovimiento=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function confeti(){const cv=$('#confeti'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const col=['#ef5b4b','#ffc933','#4aa8e0','#58b947','#8e5bc0'];
   const P=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height/2,v:3+Math.random()*5,r:8+Math.random()*10,c:col[Math.random()*5|0]}));
-  let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++t<170)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();
+  let t=sinMovimiento()?999:0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++t<170)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();
   const m=document.createElement('div');m.textContent='¡Paciente curado!';m.style.cssText='position:fixed;top:36%;left:0;right:0;text-align:center;font:64px Gochi,cursive;color:#ef5b4b;z-index:10;padding:0 12px;text-shadow:3px 3px 0 #3b2f2a,0 0 14px #fffaf0';
   document.body.append(m);setTimeout(()=>m.remove(),2600)}
 
@@ -225,21 +227,21 @@ function modalGuardar(url,nombre,mime,datos){document.querySelector('.modal-guar
   const b=document.createElement('button');b.className='chip';b.textContent='Cerrar';b.onclick=()=>{m.remove();URL.revokeObjectURL(url)};c.append(b);m.append(c);document.body.append(m)}
 // Capas: 1) hoja de compartir con archivo  2) descarga (no en apps integradas, donde falla en silencio)  3) abrir en pestaña nueva  4) modal. Nunca lanza.
 async function compartirPNG(dataUrl,nombre,mime='image/png'){const b64=dataUrl.split(',')[1];
-  if(window.Consultorio&&Consultorio.compartir){Consultorio.compartir(b64,nombre,mime);return}
+  if(window.Consultorio&&Consultorio.compartir){Consultorio.compartir(b64,nombre,mime);return 'nativo'}
   let blob=null,file=null;
   try{blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:mime})}catch{}
   try{file=blob&&new File([blob],nombre,{type:mime})}catch{}
-  try{if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
-  catch(e){if(e&&e.name==='AbortError')return} // cancelar no es un error; cualquier otro fallo sigue a la siguiente capa
+  try{if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'compartido'}}
+  catch(e){if(e&&e.name==='AbortError')return 'cancelado'} // cancelar no es un error; cualquier otro fallo sigue a la siguiente capa
   const url=blob?URL.createObjectURL(blob):dataUrl;
-  if(!enAppIntegrada()){try{const a=document.createElement('a');a.href=url;a.download=nombre;document.body.append(a);a.click();a.remove();return}catch{}}
+  if(!enAppIntegrada()){try{const a=document.createElement('a');a.href=url;a.download=nombre;document.body.append(a);a.click();a.remove();return 'descargado'}catch{}}
   let w=null;try{w=window.open(url,'_blank')}catch{}
-  if(w)return;
-  modalGuardar(url,nombre,mime,mime.startsWith('image/')?'':decodeURIComponent(escape(atob(b64))))}
+  if(w)return 'abierto';
+  modalGuardar(url,nombre,mime,mime.startsWith('image/')?'':decodeURIComponent(escape(atob(b64))));return 'manual'}
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'x';
 $('#compartir').onclick=async()=>{if(!firma.length)return pideFirma();$('#msg').textContent='Preparando la receta…';
-  try{const png=await recetaPNG();window.__ultimaReceta=png;await compartirPNG(png,`receta-${slug(paciente)}-${new Date().toISOString().slice(0,10)}.png`);$('#msg').textContent='¡Receta lista para compartir!'}
-  catch(e){console.error(e);$('#msg').textContent='Uy, no pude preparar la receta (código: '+((e&&e.name)||'error')+'). ¡Intenta otra vez!'}};
+  try{const png=await recetaPNG();window.__ultimaReceta=png;const r=await compartirPNG(png,`receta-${slug(paciente)}-${new Date().toISOString().slice(0,10)}.png`);$('#msg').textContent={compartido:'¡Receta compartida!',descargado:'Receta guardada en tus descargas.',abierto:'Receta abierta en otra pestaña.'}[r]||''}
+  catch(e){console.error('recetaPNG/compartir:',e);$('#msg').textContent='Uy, se me enredaron los cables. ¡Intenta otra vez, doctor!'}};
 $('#imprimir').onclick=()=>{if(window.Consultorio&&Consultorio.imprimir){$('#msg').textContent='';Consultorio.imprimir()}else window.print()};
 $('#curado').onclick=()=>{if(!firma.length)return pideFirma();
   localStorage.setItem('consultorio.estrellas',(LS('consultorio.estrellas')||0)+1);
@@ -252,7 +254,7 @@ function listarRecetas(){const c=$('#recetasLista');c.innerHTML='';const rs=LS('
     r.lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;u.append(li)});d.append(s,u);
     if(r.placas&&r.placas.length){const p=document.createElement('div');p.className='placas';p.innerHTML=r.placas.map(figPlaca).join('');d.append(p)}
     const a=document.createElement('div');a.className='acc';const b=document.createElement('button');b.className='chip azul';b.textContent='Compartir';
-    b.onclick=async()=>{try{const png=await recetaPNG(r);await compartirPNG(png,`receta-${slug(r.paciente)}.png`)}catch(e){console.error(e);aviso('No pude preparar la receta (código: '+((e&&e.name)||'error')+')')}};a.append(b);d.append(a);c.append(d)})}
+    b.onclick=async()=>{try{const png=await recetaPNG(r);await compartirPNG(png,`receta-${slug(r.paciente)}.png`)}catch(e){console.error('recetaPNG/compartir:',e);aviso('Se me enredaron los cables. Intenta otra vez.')}};a.append(b);d.append(a);c.append(d)})}
 
 // ---------- ajustes (solo con PIN) ----------
 const sv=()=>{guardar()};
@@ -300,6 +302,7 @@ function pintaAjustes(){const f=$('#ajForm');f.innerHTML='';
   // datos
   let sb=false;const borrar=chip('Borrar todo y empezar de nuevo','rojo',()=>{if(!sb){sb=true;borrar.textContent='¿Seguro? Se borra TODO';setTimeout(()=>{sb=false;borrar.textContent='Borrar todo y empezar de nuevo'},3000);return}
     Object.keys(localStorage).filter(k=>k.startsWith('consultorio.')).forEach(k=>localStorage.removeItem(k));cfg=defaults();$('#sNombre').value=cfg.nombre;$('#sLema').value=cfg.lema;ir('setup')});
+  f.append(seccion('Acerca de',[Object.assign(document.createElement('label'),{textContent:'Quién hizo esto, privacidad y un cafecito opcional'}),chip('Abrir Acerca de','azul',()=>ir('acerca'))]));
   f.append(seccion('Datos',[Object.assign(document.createElement('label'),{textContent:'Guarda tu configuración en un archivo o cámbiala de aparato'}),
     (()=>{const a=document.createElement('div');a.className='acciones';a.append(chip('Exportar configuración','azul',exportar),chip('Importar configuración','verde',()=>$('#cfgIn').click()),
       chip('Cambiar PIN','',()=>pedirPin('crear','Crea el PIN nuevo',()=>{aviso('PIN cambiado');ir('ajustes')},()=>ir('ajustes'))),borrar);return a})()]))}
@@ -315,6 +318,7 @@ function importar(o){if(!o||o.app!=='consultorio'||o.v!==1)throw 0;
   cfg={...cfg,nombre:txt(o.nombre,24,cfg.nombre)||cfg.nombre,lema:txt(o.lema,48,cfg.lema),cedula:txt(o.cedula,32,cfg.cedula),logo,pacientes:pacs,sintomas:sint,tratamientos:trat,sonido:o.sonido!==false,voz:o.voz!==false};guardar()}
 $('#cfgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importar(JSON.parse(await f.text()));aviso('¡Configuración importada!');pintaAjustes()}catch{aviso('Ese archivo no es una configuración de Consultorio')}};
 
+$('#kofi').onclick=()=>{const u='https://ko-fi.com/andrwv';if(window.Consultorio&&Consultorio.abrir)Consultorio.abrir(u);else window.open(u,'_blank','noopener')};
 // ---------- logo: galería o cámara + recorte en círculo ----------
 let recImg=null,rec={x:0,y:0,s:1,base:1};const rcv=$('#recCv'),rcx=rcv.getContext('2d');
 function pintaRec(){rcx.fillStyle='#fff';rcx.fillRect(0,0,320,320);if(!recImg)return;const s=rec.base*rec.s;rcx.drawImage(recImg,rec.x-recImg.width*s/2+160,rec.y-recImg.height*s/2+160,recImg.width*s,recImg.height*s)}
