@@ -13,26 +13,34 @@ const SINT=[
 ['pierna','Pierna','Pierna: descansar con los pies en alto'],['pie','Pie','Pie: calcetines calientitos y cosquillas'],
 ['fiebre','Fiebre','Fiebre: medicina de mentiritas y mucha agua'],['tos','Tos','Tos: jarabe de mentiritas y tapar la boquita'],
 ['herida','Herida','Herida: curita con dibujitos y valentía'],['sueno','Sueño','Sueño: cobijita, cuento y a roncar']];
+const TRAT=[
+['paleta','Paleta de hielo','Paleta de hielo: una bien fría y despacito'],['pastilla','Pastilla de mentiritas','Pastilla de mentiritas: una con agüita'],
+['juguito','Juguito','Juguito natural: un vasito bien rico'],['sopita','Sopita caliente','Sopita caliente: un platito completo'],
+['sueter','Suéter','Suéter: abrigarse bien calientito'],['jarabe','Jarabe','Jarabe de mentiritas: una cucharadita'],
+['curita','Curita','Curita: una con dibujitos'],['reposo','Reposo','Reposo: un ratito en la camita'],
+['agua','Mucha agua','Mucha agua: un vasito cada rato'],['besito','Besito','Besito: uno de buenas noches']];
+const trDef=()=>TRAT.map(([id,nombre,linea])=>({id,nombre,linea}));
 const SIEMPRE=['1 abrazo cada hora','dormir temprano'];
 const ini=n=>n.trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 const PAC_DEF=['Papá','Mamá','Hermana','Abuelo','Abuela','Primo'].map((n,i)=>({id:'p'+i,nombre:n,color:i%6,ini:ini(n)}));
 const defaults=()=>({v:1,listo:false,pin:null,nombre:'Doctor Leo',lema:'Curamos con muchos abrazos',cedula:'Cédula: ABRAZOS-1',logo:null,
-  pacientes:PAC_DEF.map(p=>({...p})),sintomas:{},sonido:true,voz:true});
+  pacientes:PAC_DEF.map(p=>({...p})),sintomas:{},tratamientos:trDef(),sonido:true,voz:true});
 const CFGK='consultorio.cfg';
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-function cargar(){const d=defaults(),c=LS(CFGK);if(!c||c.v!==1)return d;return{...d,...c,pacientes:Array.isArray(c.pacientes)&&c.pacientes.length?c.pacientes:d.pacientes,sintomas:c.sintomas&&typeof c.sintomas==='object'?c.sintomas:{}}}
+function cargar(){const d=defaults(),c=LS(CFGK);if(!c||c.v!==1)return d;return{...d,...c,pacientes:Array.isArray(c.pacientes)&&c.pacientes.length?c.pacientes:d.pacientes,sintomas:c.sintomas&&typeof c.sintomas==='object'?c.sintomas:{},tratamientos:Array.isArray(c.tratamientos)?c.tratamientos.filter(t=>t&&typeof t.id==='string'&&typeof t.nombre==='string'):d.tratamientos}}
 let cfg=cargar();
 function guardar(){try{localStorage.setItem(CFGK,JSON.stringify(cfg));return true}catch{aviso('No hay espacio para guardar. Prueba con una foto más chica.');return false}}
 const linea=k=>(cfg.sintomas[k]||'').trim()||SINT.find(s=>s[0]===k)[2];
 const hash=p=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of 'consultorio:'+p){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}; // candado de niños, no seguridad fuerte
 function aviso(t,ms=3200){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),ms)}
-let paciente='',pid='',sel=new Set(),lineas=[],fecha='',placas=[],firma=[],turno=0;
+let paciente='',pid='',sel=new Set(),selT=new Set(),lineas=[],fecha='',placas=[],firma=[],turno=0;
 
 // ---------- navegación ----------
 function ir(id){if(id!=='xray'&&id!=='logocam'&&typeof cam!=='undefined')cam.detener();
   document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('activa',p.id===id));scrollTo(0,0);
-  if(id==='home')aplica();
+  if(id==='home'){aplica();pintaAviso()}
+  if(id==='tratamiento')pintaTrat();
   if(id==='espera')pintaPacientes();
   if(id==='estrellas'){const n=LS('consultorio.estrellas')||0;$('#nEstrellas2').textContent=n?n+(n===1?' estrellita':' estrellitas'):'Aún no hay estrellitas';
     $('#estrellasLista').innerHTML=Array(Math.min(n,60)).fill(ESTRELLA).join('')}
@@ -73,7 +81,7 @@ $('#irAjustes').onclick=()=>pedirPin('entrar','PIN de papás',()=>ir('ajustes'),
 function pintaPacientes(){const c=$('#pacientes');c.innerHTML='';cfg.pacientes.forEach(p=>{const co=COLORES[p.color%6],b=document.createElement('button');b.className='carta paciente';
   b.style.cssText=`--pc:${co.c};--pd:${co.d};--lc:${co.l}`;const n=document.createElement('span'),l=document.createElement('span');
   l.className='letra';l.textContent=(p.ini||ini(p.nombre)).slice(0,2);n.className='nom';n.textContent=p.nombre;b.append(l,n);
-  b.onclick=()=>{paciente=p.nombre;pid=p.id;sel.clear();placas=[];firma=[];turnoNuevo();$('#nomPac').textContent=paciente;$('#xPac').textContent=paciente.toUpperCase();
+  b.onclick=()=>{paciente=p.nombre;pid=p.id;sel.clear();selT.clear();placas=[];firma=[];turnoNuevo();$('#nomPac').textContent=paciente;$('#nomPac2').textContent=paciente;$('#xPac').textContent=paciente.toUpperCase();
     document.querySelectorAll('#grid .carta').forEach(x=>x.classList.remove('sel'));pintaPlacas();ir('sintomas')};c.append(b)})}
 SINT.forEach(([k,l])=>{const b=document.createElement('button');b.className='carta'+(k==='fiebre'?' fiebre':'');b.dataset.k=k;b.innerHTML=svgIcono(k)+l;
   b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('sel',sel.has(k));if(k==='fiebre'&&sel.has(k))termometro()};$('#grid').append(b)});
@@ -136,8 +144,14 @@ async function escanear(k,n){parteRx={k,parte:n,d:HUESOS[k]};rxReset();const tok
 $('#otraParte').onclick=rxReset;
 $('#tomarPlaca').onclick=()=>{if(rxCam){try{parteRx.img=cam.foto()}catch{}}const i=placas.findIndex(p=>p.k===parteRx.k);if(i<0)placas.push(parteRx);else placas[i]=parteRx;pintaPlacas();rxReset();ir('sintomas')};
 
+// ---------- tratamientos ----------
+function pintaTrat(){const g=$('#gridT');g.innerHTML='';
+  if(!cfg.tratamientos.length){g.innerHTML='<p class="nota">No hay tratamientos. Los papás pueden agregarlos en Ajustes.</p>';return}
+  cfg.tratamientos.forEach(t=>{const b=document.createElement('button');b.className='carta'+(selT.has(t.id)?' sel':'');b.innerHTML=svgTrat(t.id);
+    const s=document.createElement('span');s.textContent=t.nombre;b.append(s);b.onclick=()=>{selT.has(t.id)?selT.delete(t.id):selT.add(t.id);b.classList.toggle('sel',selT.has(t.id));Snd.pip()};g.append(b)})}
+$('#aTrat').onclick=()=>ir('tratamiento');
 // ---------- receta + firma ----------
-$('#aReceta').onclick=()=>{lineas=[...SINT.filter(s=>sel.has(s[0])).map(s=>linea(s[0])),...SIEMPRE];
+$('#aReceta').onclick=()=>{lineas=[...SINT.filter(s=>sel.has(s[0])).map(s=>linea(s[0])),...cfg.tratamientos.filter(t=>selT.has(t.id)).map(t=>(t.linea||'').trim()||t.nombre),...SIEMPRE];
   fecha=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
   manuscrito($('#rNombre'),cfg.nombre);$('#rLema').textContent=cfg.lema+' · '+cfg.cedula;$('#rLogo').src=logoSrc();$('#rFirmaNom').textContent='Dr. '+cfg.nombre.replace(/^(doctor|doctora|dr\.?|dra\.?)\s+/i,'').slice(0,14);
   $('#rPac').textContent=paciente;$('#rFecha').textContent=fecha;$('#rLineas').innerHTML='';lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;$('#rLineas').append(li)});
@@ -185,6 +199,10 @@ async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente
   return cv.toDataURL('image/png')}
 async function compartirPNG(dataUrl,nombre,mime='image/png'){const b64=dataUrl.split(',')[1];
   if(window.Consultorio&&Consultorio.compartir){Consultorio.compartir(b64,nombre,mime);return}
+  try{ // iOS/Android web: hoja de compartir del sistema si acepta archivos
+    const bin=atob(b64),u8=Uint8Array.from(bin,c=>c.charCodeAt(0)),file=new File([u8],nombre,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+  }catch(e){if(e&&e.name==='AbortError')return} // el usuario cerró la hoja: no descargar
   const a=document.createElement('a');a.href=dataUrl;a.download=nombre;document.body.append(a);a.click();a.remove()} // navegador de escritorio: descarga
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'x';
 $('#compartir').onclick=async()=>{if(!firma.length)return pideFirma();$('#msg').textContent='Preparando la receta…';
@@ -234,6 +252,16 @@ function pintaAjustes(){const f=$('#ajForm');f.innerHTML='';
   const ls=SINT.map(([k,et])=>{const r=document.createElement('div');r.className='fila-s';const ic=document.createElement('span');ic.innerHTML=svgIcono(k);const nm=document.createElement('span');nm.className='nombre';nm.textContent=et;
     const i=document.createElement('input');i.type='text';i.maxLength=90;i.value=linea(k);i.oninput=()=>{const v=i.value.trim();if(v&&v!==SINT.find(s=>s[0]===k)[2])cfg.sintomas[k]=v;else delete cfg.sintomas[k];sv()};r.append(ic,nm,i);return r});
   f.append(seccion('Síntomas y recetas',[...ls,chip('Restaurar frases originales','rojo',()=>{cfg.sintomas={};sv();pintaAjustes();document.querySelectorAll('#ajForm details')[2].open=true})]));
+  // tratamientos
+  const lt=document.createElement('div');
+  const rt=()=>{lt.innerHTML='';cfg.tratamientos.forEach((t,i)=>{const r=document.createElement('div');r.className='fila-t';const ic=document.createElement('span');ic.className='ic';ic.innerHTML=svgTrat(t.id);
+    const n=document.createElement('input');n.type='text';n.value=t.nombre;n.maxLength=22;n.placeholder='Nombre';n.oninput=()=>{t.nombre=n.value.trim()||'Tratamiento';sv()};
+    const l=document.createElement('input');l.type='text';l.value=t.linea;l.maxLength=90;l.placeholder='Línea de la receta';l.oninput=()=>{t.linea=l.value.trim();sv()};
+    let seguro=false;const q=chip('Quitar','rojo',()=>{if(!seguro){seguro=true;q.textContent='¿Seguro?';setTimeout(()=>{seguro=false;q.textContent='Quitar'},2500);return}cfg.tratamientos.splice(i,1);sv();rt()});
+    r.append(ic,n,l,q);lt.append(r)})};rt();
+  f.append(seccion('Tratamientos',[lt,chip('Agregar tratamiento','verde',()=>{if(cfg.tratamientos.length>=20){aviso('Máximo 20 tratamientos');return}
+    cfg.tratamientos.push({id:'t'+Date.now(),nombre:'Nuevo',linea:'Nuevo tratamiento: una dosis de cariño'});sv();rt()}),
+    chip('Restaurar tratamientos originales','rojo',()=>{cfg.tratamientos=trDef();sv();rt()})]));
   // sonido
   f.append(seccion('Sonido y voz',[interruptor('Sonidos',()=>cfg.sonido!==false,v=>{cfg.sonido=v;if(!v)Snd.parar()}),interruptor('Voz del doctor',()=>cfg.voz!==false,v=>{cfg.voz=v;if(!v)Snd.parar()}),
     chip('Probar sonido','azul',()=>{Snd.ding();Snd.voz('¡Siguiente paciente!')})]));
@@ -243,15 +271,16 @@ function pintaAjustes(){const f=$('#ajForm');f.innerHTML='';
   f.append(seccion('Datos',[Object.assign(document.createElement('label'),{textContent:'Guarda tu configuración en un archivo o cámbiala de aparato'}),
     (()=>{const a=document.createElement('div');a.className='acciones';a.append(chip('Exportar configuración','azul',exportar),chip('Importar configuración','verde',()=>$('#cfgIn').click()),
       chip('Cambiar PIN','',()=>pedirPin('crear','Crea el PIN nuevo',()=>{aviso('PIN cambiado');ir('ajustes')},()=>ir('ajustes'))),borrar);return a})()]))}
-function exportar(){const o={app:'consultorio',v:1,nombre:cfg.nombre,lema:cfg.lema,cedula:cfg.cedula,logo:cfg.logo,pacientes:cfg.pacientes,sintomas:cfg.sintomas,sonido:cfg.sonido,voz:cfg.voz};
+function exportar(){const o={app:'consultorio',v:1,nombre:cfg.nombre,lema:cfg.lema,cedula:cfg.cedula,logo:cfg.logo,pacientes:cfg.pacientes,sintomas:cfg.sintomas,tratamientos:cfg.tratamientos,sonido:cfg.sonido,voz:cfg.voz};
   const d='data:application/json;base64,'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));compartirPNG(d,'consultorio-config.json','application/json')}
 const txt=(v,m,d)=>typeof v==='string'?v.slice(0,m):d;
 function importar(o){if(!o||o.app!=='consultorio'||o.v!==1)throw 0;
   const pacs=(Array.isArray(o.pacientes)?o.pacientes:[]).slice(0,12).filter(p=>p&&typeof p.nombre==='string'&&p.nombre.trim()).map((p,i)=>({id:'p'+i+Date.now(),nombre:p.nombre.slice(0,16),color:(p.color|0)%6,ini:txt(p.ini,2,ini(p.nombre))}));
   if(!pacs.length)throw 0;
   const sint={};if(o.sintomas&&typeof o.sintomas==='object')SINT.forEach(([k])=>{if(typeof o.sintomas[k]==='string'&&o.sintomas[k].trim())sint[k]=o.sintomas[k].slice(0,90)});
+  const trat=Array.isArray(o.tratamientos)?o.tratamientos.slice(0,20).filter(t=>t&&typeof t.nombre==='string'&&t.nombre.trim()).map((t,i)=>({id:typeof t.id==='string'&&/^[a-z0-9]{1,20}$/.test(t.id)?t.id:'t'+Date.now()+i,nombre:t.nombre.slice(0,22),linea:txt(t.linea,90,'')})):trDef();
   const logo=typeof o.logo==='string'&&/^data:image\/(jpeg|png);base64,/.test(o.logo)&&o.logo.length<400000?o.logo:null;
-  cfg={...cfg,nombre:txt(o.nombre,24,cfg.nombre)||cfg.nombre,lema:txt(o.lema,48,cfg.lema),cedula:txt(o.cedula,32,cfg.cedula),logo,pacientes:pacs,sintomas:sint,sonido:o.sonido!==false,voz:o.voz!==false};guardar()}
+  cfg={...cfg,nombre:txt(o.nombre,24,cfg.nombre)||cfg.nombre,lema:txt(o.lema,48,cfg.lema),cedula:txt(o.cedula,32,cfg.cedula),logo,pacientes:pacs,sintomas:sint,tratamientos:trat,sonido:o.sonido!==false,voz:o.voz!==false};guardar()}
 $('#cfgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importar(JSON.parse(await f.text()));aviso('¡Configuración importada!');pintaAjustes()}catch{aviso('Ese archivo no es una configuración de Consultorio')}};
 
 // ---------- logo: galería o cámara + recorte en círculo ----------
@@ -273,6 +302,17 @@ async function abrirCamLogo(){ir('logocam');$('#lcNota').textContent='Abriendo l
 $('#lcTomar').onclick=()=>{if(!cam.modo){aviso('La cámara no está lista');return}const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage($('#lcCam'),0,0);const i=new Image();i.onload=()=>{cam.detener();abrirRecorte(i)};i.src=c.toDataURL('image/jpeg',.9)};
 $('#lcCancel').onclick=()=>{cam.detener();ir('ajustes')};
 
+// ---------- aviso de versión nueva (la consulta a la red la hace Java; la web nunca sale a internet) ----------
+const vnum=t=>String(t||'').replace(/^[^0-9]*/,'').split(/[.\-+]/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+function esNueva(tag,actual){const a=vnum(tag),b=vnum(actual);if(!a.length||!b.length)return false;
+  for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y}return false}
+let novedad=null;
+function pintaAviso(){const v=window.Consultorio&&Consultorio.version?Consultorio.version():'';
+  $('#avisoVer').hidden=!(novedad&&esNueva(novedad.tag,v)&&localStorage.getItem('consultorio.vdescartada')!==novedad.tag)}
+window.hayVersion=(tag,url)=>{novedad={tag,url};pintaAviso()};
+$('#verCerrar').onclick=()=>{if(novedad)localStorage.setItem('consultorio.vdescartada',novedad.tag);pintaAviso()};
+$('#verAbrir').onclick=()=>{if(novedad&&window.Consultorio&&Consultorio.abrir)Consultorio.abrir(novedad.url)};
+try{if(window.Consultorio&&Consultorio.novedad){const n=Consultorio.novedad();if(n){const [t,u]=JSON.parse(n);novedad={tag:t,url:u}}}}catch{}
 // ---------- arranque ----------
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Snd.parar()});
 ir(cfg.listo?'home':'setup');

@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="es-MX"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#faf3e3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Consultorio">
 <title>Consultorio</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -32,6 +39,7 @@
 </main>
 
 <main id="home" class="pantalla activa">
+  <div class="aviso-ver" id="avisoVer" hidden><span>Hay una versión nueva del consultorio</span><button class="chip verde" id="verAbrir">Ver novedades</button><button class="x" id="verCerrar" aria-label="Cerrar">×</button></div>
   <div class="aro"><img id="logoImg" src="logo.png" alt="">
     <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
   <div class="eyebrow">CONSULTORIO</div>
@@ -55,6 +63,14 @@
   <div class="cartas cuatro" id="grid"></div>
   <p class="nota" id="notaPlacas"></p>
   <nav class="enlaces"><a id="corazon">Escuchar corazón</a><a id="irRayos">Rayos X</a></nav>
+  <button class="pill" id="aTrat">Elegir tratamiento</button>
+</main>
+
+<main id="tratamiento" class="pantalla">
+  <button class="atras" data-ir="sintomas" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">TRATAMIENTO</div>
+  <h2>¿Qué le recetas a <span id="nomPac2"></span>?</h2>
+  <div class="cartas cuatro" id="gridT"></div>
   <button class="pill" id="aReceta">Hacer la receta</button>
 </main>
 
@@ -71,7 +87,7 @@
 </main>
 
 <main id="receta" class="pantalla">
-  <button class="atras" data-ir="sintomas" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <button class="atras" data-ir="tratamiento" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <div class="papel" id="papel">
     <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="">
       <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
@@ -124,4 +140,6 @@
 <div id="overlay" class="overlay"><div id="ovIcono"></div><div id="ovTexto"></div></div>
 <canvas id="confeti"></canvas>
 <input type="file" id="fotoIn" accept="image/*" hidden><input type="file" id="cfgIn" accept=".json,application/json" hidden>
-<script src="dibujos.js"></script><script src="sonidos.js"></script><script src="app.js"></script></body></html>
+<script src="dibujos.js"></script><script src="sonidos.js"></script><script src="app.js"></script>
+<script>/* PWA: solo en https y nunca dentro de la app Android (ahí hay puentes nativos y el origen también es https) */
+if(location.protocol==="https:"&&"serviceWorker" in navigator&&!window.Consultorio&&!window.DoctorCam)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

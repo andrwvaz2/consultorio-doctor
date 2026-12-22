@@ -18,6 +18,10 @@ La versión de mi hijo es solo suya, con su cara y su familia. Esta es la limpia
 |---|---|---|
 | ![Tratamiento](docs/tratamiento.jpg) | ![Configuración](docs/configuracion.jpg) | ![Ajustes](docs/ajustes.jpg) |
 
+## iPhone / iPad
+
+Abre https://andrwvaz2.github.io/consultorio-doctor/ en Safari, toca Compartir → Agregar a pantalla de inicio y queda como app, sin App Store. Tu configuración vive en ese dispositivo: expórtala desde Ajustes como respaldo. La cámara de rayos X necesita ese link (HTTPS).
+
 ## Descargar
 
 **[Descargar la APK](https://github.com/andrwvaz2/consultorio-doctor/releases/latest)**
