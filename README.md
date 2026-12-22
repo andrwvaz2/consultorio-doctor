@@ -44,6 +44,12 @@ App web vanilla (HTML/CSS/JS) en `app/src/main/assets/www/`, empaquetada como AP
 
 Si les sirvió y quieren invitarme un café: https://ko-fi.com/andrwv
 
----
+<div align="center">
 
-*Para Piollito y Coneja, que son la razón de todo esto.*
+<img src="app/src/main/assets/www/logo.png" alt="Cuando sea grande" width="120">
+
+### Para Piollito y Coneja
+
+*que son la razón de todo esto, y los mejores pacientes del consultorio.*
+
+</div>
