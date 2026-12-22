@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Consultorio</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="crayon" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n1"/>
+<feDisplacementMap in="SourceGraphic" in2="n1" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="n2"/>
+<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" result="g"/>
+<feComposite in="w" in2="g" operator="in"/>
+</filter></defs></svg>
+
+<main id="setup" class="pantalla">
+  <div class="eyebrow">BIENVENIDOS</div>
+  <h2>Vamos a preparar tu consultorio</h2>
+  <div class="aj" style="gap:6px">
+    <label for="sNombre">¿Cómo se llama el doctor o la doctora?</label><input type="text" id="sNombre" maxlength="24" autocomplete="off">
+    <label for="sLema">Lema del consultorio</label><input type="text" id="sLema" maxlength="48" autocomplete="off">
+  </div>
+  <button class="pill" id="sSig">Siguiente</button>
+</main>
+
+<main id="pin" class="pantalla pin">
+  <div class="eyebrow" id="pinEy">PIN DE PAPÁS</div>
+  <h2 id="pinTit">Crea un PIN de 4 números</h2>
+  <div class="puntos"><i></i><i></i><i></i><i></i></div>
+  <div class="teclado" id="teclado"></div>
+  <p class="msg" id="pinMsg"></p>
+  <nav class="enlaces"><a id="pinCancel">Cancelar</a></nav>
+</main>
+
+<main id="home" class="pantalla activa">
+  <div class="aro"><img id="logoImg" src="logo.png" alt="">
+    <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
+  <div class="eyebrow">CONSULTORIO</div>
+  <h1 class="gigante manuscrito" id="hNombre"></h1>
+  <p class="lema" id="hLema"></p>
+  <button class="pill" data-ir="espera">A curar pacientes</button>
+  <nav class="enlaces"><a data-ir="estrellas">Estrellitas <b id="nEstrellas">0</b></a><a data-ir="recetas">Recetas</a><a id="mudo"></a><a id="irAjustes">Ajustes</a></nav>
+</main>
+
+<main id="espera" class="pantalla">
+  <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">SALA DE ESPERA</div>
+  <h2>¿Quién es el paciente?</h2>
+  <div class="cartas pacs" id="pacientes"></div>
+</main>
+
+<main id="sintomas" class="pantalla">
+  <button class="atras" data-ir="espera" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">TURNO <b id="nTurno"></b></div>
+  <h2>¿Qué le duele a <span id="nomPac"></span>?</h2>
+  <div class="cartas cuatro" id="grid"></div>
+  <p class="nota" id="notaPlacas"></p>
+  <nav class="enlaces"><a id="corazon">Escuchar corazón</a><a id="irRayos">Rayos X</a></nav>
+  <button class="pill" id="aReceta">Hacer la receta</button>
+</main>
+
+<main id="xray" class="pantalla">
+  <button class="atras" data-ir="sintomas" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">RAYOS X · <span id="xPac"></span></div>
+  <div id="xElige"><h2>¿Qué parte?</h2><div class="cartas tres" id="xPartes"></div></div>
+  <div id="xPlaca" hidden>
+    <h2 id="xTitulo"></h2>
+    <div class="placa"><canvas id="xCam" width="480" height="480" hidden></canvas><div class="tinte" id="xTinte" hidden></div><div id="xHuesos"></div><div class="scan" id="scan"></div></div>
+    <p class="veredicto" id="veredicto">Mirando…</p><p class="nota" id="xNota"></p>
+    <div id="xBotones" hidden><button class="pill claro" id="tomarPlaca">Tomar placa</button><nav class="enlaces"><a id="otraParte">Otra parte</a></nav></div>
+  </div>
+</main>
+
+<main id="receta" class="pantalla">
+  <button class="atras" data-ir="sintomas" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="papel" id="papel">
+    <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="">
+      <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
+      <div><div class="eyebrow">CONSULTORIO</div><h3 class="manuscrito" id="rNombre"></h3><p class="lema" id="rLema"></p></div></div>
+    <div class="datos"><span>Paciente: <b id="rPac"></b></span><span id="rFecha"></span></div>
+    <div class="rx">Rx</div>
+    <ul id="rLineas"></ul>
+    <div id="rPlacas" class="placas"></div>
+    <div class="firmaWrap">
+      <div class="pad" id="padBox"><canvas id="pad" width="720" height="300"></canvas><span id="padHint">Firma aquí, doctor</span></div>
+      <div class="padPie"><a id="borrarFirma">Borrar</a><span class="firma" id="rFirmaNom">Dr.</span></div></div>
+  </div>
+  <p id="msg" class="msg"></p>
+  <button class="pill" id="curado">Paciente curado</button>
+  <nav class="enlaces"><a id="compartir">Compartir receta</a><a id="imprimir">Imprimir receta</a></nav>
+</main>
+
+<main id="estrellas" class="pantalla">
+  <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">ESTRELLITAS</div><h2 id="nEstrellas2"></h2><div id="estrellasLista" class="estrellas"></div>
+</main>
+
+<main id="recetas" class="pantalla">
+  <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">RECETAS</div><h2>Mis recetas</h2><div id="recetasLista" class="lista"></div>
+</main>
+
+<main id="ajustes" class="pantalla">
+  <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">SOLO PARA PAPÁS</div><h2>Ajustes</h2>
+  <div class="aj" id="ajForm"></div>
+</main>
+
+<main id="recorte" class="pantalla recorte">
+  <div class="eyebrow">LOGO</div><h2>Acomoda la foto</h2>
+  <div class="rec-cv" id="recBox"><canvas id="recCv" width="320" height="320"></canvas></div>
+  <input type="range" id="recZoom" min="1" max="4" step="0.01" value="1">
+  <button class="pill" id="recOk">Listo</button>
+  <nav class="enlaces"><a id="recCancel">Cancelar</a></nav>
+</main>
+
+<main id="logocam" class="pantalla recorte">
+  <div class="eyebrow">LOGO</div><h2>Apunta y toma la foto</h2>
+  <div class="camlogo"><canvas id="lcCam" width="480" height="480"></canvas></div>
+  <p class="nota" id="lcNota"></p>
+  <button class="pill" id="lcTomar">Tomar foto</button>
+  <nav class="enlaces"><a id="lcCancel">Cancelar</a></nav>
+</main>
+
+<div id="overlay" class="overlay"><div id="ovIcono"></div><div id="ovTexto"></div></div>
+<canvas id="confeti"></canvas>
+<input type="file" id="fotoIn" accept="image/*" hidden><input type="file" id="cfgIn" accept=".json,application/json" hidden>
+<script src="dibujos.js"></script><script src="sonidos.js"></script><script src="app.js"></script></body></html>

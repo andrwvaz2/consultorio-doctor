@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+// La firma vive FUERA del repo (ver README).
+def keyFile = file(System.getenv('CONSULTORIO_KEYSTORE_PROPS') ?: "${System.getProperty('user.home')}/Android/keys/consultorio.properties")
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'mx.home.consultorio'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'mx.home.consultorio'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile file(key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.storePassword
+        }
+    }
+    buildTypes { release { if (keyFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

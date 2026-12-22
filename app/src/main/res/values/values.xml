@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Consultorio</string>
+    <color name="tema">#FFFAF0</color>
+    <style name="Consultorio" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tema</item>
+    </style>
+</resources>

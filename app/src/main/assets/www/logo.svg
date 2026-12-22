@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#cfe9fa"/>
+<g stroke="#3b2f2a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+<!-- bata y cuello -->
+<path d="M70 512C70 420 150 380 256 380C362 380 442 420 442 512Z" fill="#fffdf6"/>
+<path d="M200 384L256 452L312 384" fill="#4aa8e0"/>
+<!-- estetoscopio -->
+<path d="M170 400C150 450 160 490 200 492C240 494 240 450 226 430" fill="none" stroke-width="10"/>
+<circle cx="206" cy="494" r="18" fill="#ffc933"/>
+<!-- cuello y cabeza -->
+<rect x="226" y="330" width="60" height="64" rx="18" fill="#ffd3a8"/>
+<ellipse cx="256" cy="230" rx="112" ry="124" fill="#ffd3a8"/>
+<ellipse cx="144" cy="240" rx="20" ry="30" fill="#ffd3a8"/><ellipse cx="368" cy="240" rx="20" ry="30" fill="#ffd3a8"/>
+<!-- pelo -->
+<path d="M146 214C138 120 200 84 258 86C324 88 376 128 366 214C340 170 300 150 256 150C212 150 172 170 146 214Z" fill="#7a4a2a"/>
+<!-- espejo frontal -->
+<path d="M150 150C190 130 322 130 362 150" fill="none" stroke-width="14" stroke="#4aa8e0"/>
+<circle cx="256" cy="126" r="34" fill="#e8f4fb"/><circle cx="256" cy="126" r="14" fill="#ffffff" stroke-width="6"/>
+<!-- cara -->
+<circle cx="214" cy="236" r="11" fill="#3b2f2a" stroke="none"/><circle cx="298" cy="236" r="11" fill="#3b2f2a" stroke="none"/>
+<circle cx="188" cy="282" r="16" fill="#f4908a" stroke="none" opacity=".7"/><circle cx="324" cy="282" r="16" fill="#f4908a" stroke="none" opacity=".7"/>
+<path d="M216 290C236 322 276 322 296 290" fill="#fffdf6"/>
+<path d="M254 252C250 268 252 274 262 272" fill="none" stroke-width="8"/>
+<!-- cruz -->
+<rect x="360" y="420" width="64" height="64" rx="14" fill="#ef5b4b"/>
+<path d="M392 434V470M374 452H410" stroke="#fffdf6" stroke-width="12"/>
+</g></svg>
