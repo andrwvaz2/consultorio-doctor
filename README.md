@@ -1,3 +1,5 @@
+![Consultorio Doctor](docs/banner.jpg)
+
 # Consultorio 🩺
 
 Esta app nació porque mi morro de kínder quería jugar a ser doctor, pero no con un juego solo: con la familia de verdad jaja
