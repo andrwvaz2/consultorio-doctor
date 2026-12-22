@@ -99,7 +99,11 @@ Una sola base web sin dependencias que sirve tanto para el APK de Android como p
 
 ## Café
 
-Si les sirvió y quieren invitarme un café: [ko-fi.com/andrwv](https://ko-fi.com/andrwv)
+Si les sirvió y quieren invitarme un café:
+
+<p>
+  <a href="https://ko-fi.com/andrwv"><img src="docs/marca/kofi-cafe.png" alt="Invitar un café en ko-fi.com/andrwv" height="64"></a>
+</p>
 
 <br>
 
