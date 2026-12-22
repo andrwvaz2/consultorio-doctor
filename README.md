@@ -97,6 +97,14 @@ Una sola base web sin dependencias que sirve tanto para el APK de Android como p
 | **Web instalable** | Publicada como PWA en GitHub Pages desde la misma carpeta |
 | **Tipografías** | [Gochi Hand (OFL)](app/src/main/assets/www/fonts/OFL-gochihand.txt) y [Patrick Hand (OFL)](app/src/main/assets/www/fonts/OFL-patrickhand.txt) incluidas en [`www/fonts/`](app/src/main/assets/www/fonts/) |
 
+## Lo que se viene
+
+Esta es la primera app de la serie *Cuando sea grande*. Más adelante irán llegando otros oficios dentro de esta misma app —veterinario, restaurante, taller, bombero y más—, elegidos según lo que pidan las familias y sin prometer fechas.
+
+También vamos a sumar un corazón dibujado por un niño al aviso de bienvenida de la app.
+
+Si en casa les gustaría jugar a algún oficio en particular, pueden [abrir un issue](https://github.com/andrwvaz2/consultorio-doctor/issues) o comentar cuál quisieran ver después.
+
 ## Café
 
 <div align="center">
