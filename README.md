@@ -12,9 +12,9 @@ La versión de mi hijo es solo suya, con su cara y su familia. Esta es la limpia
 |---|---|---|
 | ![Inicio](docs/inicio.jpg) | ![Sala de espera](docs/sala-espera.jpg) | ![Receta](docs/receta.jpg) |
 
-| Configuración | Ajustes de papás | Paciente curado |
+| Tratamiento | Configuración | Ajustes de papás |
 |---|---|---|
-| ![Configuración](docs/configuracion.jpg) | ![Ajustes](docs/ajustes.jpg) | ![Paciente curado](docs/paciente-curado.jpg) |
+| ![Tratamiento](docs/tratamiento.jpg) | ![Configuración](docs/configuracion.jpg) | ![Ajustes](docs/ajustes.jpg) |
 
 ## Descargar
 
