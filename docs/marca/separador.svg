@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="10" viewBox="0 0 240 10" role="presentation" aria-hidden="true">
+  <line x1="12" y1="5" x2="44" y2="5" stroke="#ef5b4b" stroke-width="4" stroke-linecap="round"/>
+  <line x1="58" y1="5" x2="90" y2="5" stroke="#ffc933" stroke-width="4" stroke-linecap="round"/>
+  <line x1="104" y1="5" x2="136" y2="5" stroke="#4aa8e0" stroke-width="4" stroke-linecap="round"/>
+  <line x1="150" y1="5" x2="182" y2="5" stroke="#58b947" stroke-width="4" stroke-linecap="round"/>
+  <line x1="196" y1="5" x2="228" y2="5" stroke="#8e5bc0" stroke-width="4" stroke-linecap="round"/>
+</svg>
