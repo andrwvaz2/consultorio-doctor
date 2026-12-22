@@ -1,5 +1,5 @@
 // Service worker de la versión web (PWA). Sube VERSION cada vez que cambie cualquier archivo de la app.
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const CACHE = 'consultorio-' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'dibujos.js', 'sonidos.js', 'logo.png', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',

@@ -92,7 +92,7 @@
     <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
       <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
       <div><div class="eyebrow">CONSULTORIO</div><h3 class="manuscrito" id="rNombre"></h3><p class="lema" id="rLema"></p></div></div>
-    <div class="datos"><span>Paciente: <b id="rPac"></b></span><span id="rFecha"></span></div>
+    <div class="datos"><span>Paciente: <button type="button" class="pac-edit" id="rPacBtn" aria-label="Cambiar nombre o edad del paciente"><b id="rPac"></b><b id="rEdad"></b><svg class="lapiz" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L16 4L20 8L9 19Z"/><path d="M14 6L18 10"/></svg></button></span><span id="rFecha"></span></div>
     <div class="rx">Rx</div>
     <ul id="rLineas"></ul>
     <div id="rPlacas" class="placas"></div>
@@ -140,6 +140,9 @@
 <div id="overlay" class="overlay"><div id="ovIcono"></div><div id="ovTexto"></div></div>
 <canvas id="confeti"></canvas>
 <input type="file" id="fotoIn" accept="image/*" hidden><input type="file" id="cfgIn" accept=".json,application/json" hidden>
+<div class="editor-pac" id="edPac" hidden><div class="caja"><label for="edNom">Nombre del paciente</label><input type="text" id="edNom" maxlength="24" autocomplete="off">
+<label for="edEdad">Edad (opcional)</label><input type="text" id="edEdad" maxlength="12" autocomplete="off" inputmode="text" placeholder="Ej. 4">
+<div class="acciones"><button type="button" class="chip verde" id="edOk">Listo</button><button type="button" class="chip" id="edNo">Cancelar</button></div></div></div>
 <script src="dibujos.js"></script><script src="sonidos.js"></script><script src="app.js"></script>
 <script>/* PWA: solo en https y nunca dentro de la app Android (ahí hay puentes nativos y el origen también es https) */
 if(location.protocol==="https:"&&"serviceWorker" in navigator&&!window.Consultorio&&!window.DoctorCam)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

@@ -34,7 +34,7 @@ const linea=k=>(cfg.sintomas[k]||'').trim()||SINT.find(s=>s[0]===k)[2];
 const hash=p=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of 'consultorio:'+p){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}; // candado de niños, no seguridad fuerte
 function aviso(t,ms=3200){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),ms)}
-let paciente='',pid='',sel=new Set(),selT=new Set(),lineas=[],fecha='',placas=[],firma=[],turno=0;
+let edad='',paciente='',pid='',sel=new Set(),selT=new Set(),lineas=[],fecha='',placas=[],firma=[],turno=0;
 
 // ---------- navegación ----------
 function ir(id){if(id!=='xray'&&id!=='logocam'&&typeof cam!=='undefined')cam.detener();
@@ -49,7 +49,7 @@ function ir(id){if(id!=='xray'&&id!=='logocam'&&typeof cam!=='undefined')cam.det
 const ESTRELLA='<svg viewBox="0 0 24 24" style="filter:url(#crayon)"><path d="M12 2.5L14.8 8.8L21.5 9.5L16.5 14L18 20.7L12 17.2L6 20.7L7.5 14L2.5 9.5L9.2 8.8Z" fill="#ffc933" stroke="#3b2f2a" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)ir(b.dataset.ir)});
 // botón atrás de Android: devuelve true si la app lo manejó
-window.atras=()=>{const a=document.querySelector('.pantalla.activa');if(!a||a.id==='home'||a.id==='setup')return false;
+window.atras=()=>{if(!$('#edPac').hidden)return cierraEd(),true;const a=document.querySelector('.pantalla.activa');if(!a||a.id==='home'||a.id==='setup')return false;
   if(a.id==='pin')return $('#pinCancel').click(),true;if(a.id==='recorte')return $('#recCancel').click(),true;if(a.id==='logocam')return $('#lcCancel').click(),true;
   const b=a.querySelector('.atras');if(b){b.click();return true}return false};
 
@@ -81,7 +81,7 @@ $('#irAjustes').onclick=()=>pedirPin('entrar','PIN de papás',()=>ir('ajustes'),
 function pintaPacientes(){const c=$('#pacientes');c.innerHTML='';cfg.pacientes.forEach(p=>{const co=COLORES[p.color%6],b=document.createElement('button');b.className='carta paciente';
   b.style.cssText=`--pc:${co.c};--pd:${co.d};--lc:${co.l}`;const n=document.createElement('span'),l=document.createElement('span');
   l.className='letra';l.textContent=(p.ini||ini(p.nombre)).slice(0,2);n.className='nom';n.textContent=p.nombre;b.append(l,n);
-  b.onclick=()=>{paciente=p.nombre;pid=p.id;sel.clear();selT.clear();placas=[];firma=[];turnoNuevo();$('#nomPac').textContent=paciente;$('#nomPac2').textContent=paciente;$('#xPac').textContent=paciente.toUpperCase();
+  b.onclick=()=>{paciente=p.nombre;edad='';pid=p.id;sel.clear();selT.clear();placas=[];firma=[];turnoNuevo();$('#nomPac').textContent=paciente;$('#nomPac2').textContent=paciente;$('#xPac').textContent=paciente.toUpperCase();
     document.querySelectorAll('#grid .carta').forEach(x=>x.classList.remove('sel'));pintaPlacas();ir('sintomas')};c.append(b)})}
 SINT.forEach(([k,l])=>{const b=document.createElement('button');b.className='carta'+(k==='fiebre'?' fiebre':'');b.dataset.k=k;b.innerHTML=svgIcono(k)+l;
   b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('sel',sel.has(k));if(k==='fiebre'&&sel.has(k))termometro()};$('#grid').append(b)});
@@ -150,11 +150,20 @@ function pintaTrat(){const g=$('#gridT');g.innerHTML='';
   cfg.tratamientos.forEach(t=>{const b=document.createElement('button');b.className='carta'+(selT.has(t.id)?' sel':'');b.innerHTML=svgTrat(t.id);
     const s=document.createElement('span');s.textContent=t.nombre;b.append(s);b.onclick=()=>{selT.has(t.id)?selT.delete(t.id):selT.add(t.id);b.classList.toggle('sel',selT.has(t.id));Snd.pip()};g.append(b)})}
 $('#aTrat').onclick=()=>ir('tratamiento');
+// ---------- paciente editable en la receta (no cambia el paciente guardado de la sala de espera) ----------
+const edadTxt=e=>{e=(e||'').trim();return !e?'':/^\d+$/.test(e)?(e==='1'?'1 año':e+' años'):e};
+const pacLinea=(n,e)=>n+(edadTxt(e)?' · '+edadTxt(e):'');
+function pintaPac(){$('#rPac').textContent=paciente;$('#rEdad').textContent=edadTxt(edad)?' · '+edadTxt(edad):''}
+$('#rPacBtn').onclick=()=>{$('#edNom').value=paciente;$('#edEdad').value=edad;$('#edPac').hidden=false;setTimeout(()=>$('#edNom').focus(),50)};
+const cierraEd=()=>{$('#edPac').hidden=true};
+$('#edNo').onclick=cierraEd;
+$('#edOk').onclick=()=>{paciente=$('#edNom').value.trim().slice(0,24)||paciente;edad=$('#edEdad').value.trim().slice(0,12);pintaPac();cierraEd()};
+['edNom','edEdad'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')$('#edOk').click()}));
 // ---------- receta + firma ----------
 $('#aReceta').onclick=()=>{lineas=[...SINT.filter(s=>sel.has(s[0])).map(s=>linea(s[0])),...cfg.tratamientos.filter(t=>selT.has(t.id)).map(t=>(t.linea||'').trim()||t.nombre),...SIEMPRE];
   fecha=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
   manuscrito($('#rNombre'),cfg.nombre);$('#rLema').textContent=cfg.lema+' · '+cfg.cedula;$('#rLogo').src=logoSrc();$('#rFirmaNom').textContent='Dr. '+cfg.nombre.replace(/^(doctor|doctora|dr\.?|dra\.?)\s+/i,'').slice(0,14);
-  $('#rPac').textContent=paciente;$('#rFecha').textContent=fecha;$('#rLineas').innerHTML='';lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;$('#rLineas').append(li)});
+  pintaPac();$('#rFecha').textContent=fecha;$('#rLineas').innerHTML='';lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;$('#rLineas').append(li)});
   $('#rPlacas').innerHTML=placas.map(figPlaca).join('');$('#msg').textContent='';ir('receta');pintaFirma()};
 const pad=$('#pad'),pc=pad.getContext('2d');let trazo=null;const AZUL='#1f4fa8';
 function trazos(c,st,x,y,w,h,lw){c.lineCap='round';c.lineJoin='round';
@@ -168,7 +177,7 @@ pad.addEventListener('pointermove',e=>{if(!trazo)return;const p=pt(e),q=trazo[tr
 $('#borrarFirma').onclick=()=>{firma=[];pintaFirma()};
 function pideFirma(){const b=$('#padBox');b.classList.remove('pide');void b.offsetWidth;b.classList.add('pide');b.scrollIntoView({block:'center'});$('#msg').textContent='¡Primero firma aquí, doctor!';Snd.voz('¡Primero firma, doctor!')}
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente,lineas,placas,fecha,firma}=s;
+async function recetaPNG(s={paciente,edad,lineas,placas,fecha,firma}){const {paciente,lineas,placas,fecha,firma}=s,edadS=edadTxt(s.edad);
   // Si un archivo de fuente falta o tarda (hosting, red), document.fonts.load RECHAZA con NetworkError: no debe tumbar la receta.
   if(document.fonts)await Promise.race([Promise.all(['60px Gochi','34px Patrick'].map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]);
   const logo=(await loadImg(logoSrc()))||(cfg.logo?null:await loadImg('logo.svg').then(i=>{if(!i)return null;const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);return c})),fotos=await Promise.all(placas.map(p=>loadImg(p.img)));
@@ -185,7 +194,10 @@ async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente
   x.font=fs+'px Gochi,cursive';let tx=M+195,ci=0;for(const ch of cfg.nombre){x.fillStyle=ch===' '?'#000':COLS[ci++%5];x.fillText(ch,tx,cy+25);tx+=x.measureText(ch).width+(ch===' '?10:0)}
   x.fillStyle='#6b5a50';x.font='26px Patrick,sans-serif';let sub=cfg.lema+' · '+cfg.cedula;while(x.measureText(sub).width>ancho&&sub.length>10)sub=sub.slice(0,-2);x.fillText(sub,M+195,cy+68);
   let y=M+215;x.fillStyle='#ef5b4b';x.beginPath();x.roundRect(M,y,W-2*M,8,4);x.fill();
-  y+=62;x.fillStyle='#3b2f2a';x.font='38px Patrick,sans-serif';x.fillText('Paciente:',M,y);const pw=x.measureText('Paciente: ').width;x.fillStyle='#8e5bc0';x.font='50px Gochi,cursive';x.fillText(paciente,M+pw,y+2);
+  y+=62;x.fillStyle='#3b2f2a';x.font='38px Patrick,sans-serif';x.fillText('Paciente:',M,y);const pw=x.measureText('Paciente: ').width;x.fillStyle='#3b2f2a';x.font='34px Patrick,sans-serif';const fechaW=x.measureText(fecha).width;x.fillStyle='#8e5bc0';
+  const sufijo=edadS?' · '+edadS:'',libre=W-2*M-pw-fechaW-24;let nf=50;const medN=()=>{x.font=nf+'px Gochi,cursive';const a=x.measureText(paciente).width;x.font=Math.round(nf*.76)+'px Patrick,sans-serif';return a+x.measureText(sufijo).width};
+  while(nf>26&&medN()>libre)nf-=2;x.font=nf+'px Gochi,cursive';x.fillText(paciente,M+pw,y+2);
+  if(sufijo){const nw=x.measureText(paciente).width;x.fillStyle='#3b2f2a';x.font=Math.round(nf*.76)+'px Patrick,sans-serif';x.fillText(sufijo,M+pw+nw,y+2)}
   x.fillStyle='#3b2f2a';x.font='34px Patrick,sans-serif';x.textAlign='right';x.fillText(fecha,W-M,y);x.textAlign='left';
   y+=130;x.save();x.translate(M+10,y);x.rotate(-.07);x.fillStyle='#ef5b4b';x.font='150px Gochi,cursive';x.fillText('Rx',0,0);x.restore();
   y+=20;x.font='36px Patrick,sans-serif';L.forEach(ls=>{ls.forEach((t,i)=>{y+=48;if(i===0){x.fillStyle='#58b947';x.beginPath();x.arc(M+22,y-12,8,0,7);x.fill()}x.fillStyle='#3b2f2a';x.fillText(t,M+52,y)});y+=12});
@@ -231,12 +243,12 @@ $('#compartir').onclick=async()=>{if(!firma.length)return pideFirma();$('#msg').
 $('#imprimir').onclick=()=>{if(window.Consultorio&&Consultorio.imprimir){$('#msg').textContent='';Consultorio.imprimir()}else window.print()};
 $('#curado').onclick=()=>{if(!firma.length)return pideFirma();
   localStorage.setItem('consultorio.estrellas',(LS('consultorio.estrellas')||0)+1);
-  const rs=LS('consultorio.recetas')||[];rs.unshift({paciente,fecha,lineas,placas,firma});
+  const rs=LS('consultorio.recetas')||[];rs.unshift({paciente,edad,fecha,lineas,placas,firma});
   const gr=()=>localStorage.setItem('consultorio.recetas',JSON.stringify(rs.slice(0,100)));
   try{gr()}catch{rs.forEach(r=>(r.placas||[]).forEach(p=>delete p.img));try{gr()}catch{aviso('No hay espacio para guardar más recetas.')}}
   window.__curado=true;confeti();Snd.aplauso();Snd.voz('¡Muy bien, doctor!');ir('espera');$('#msg').textContent='';firma=[]};
 function listarRecetas(){const c=$('#recetasLista');c.innerHTML='';const rs=LS('consultorio.recetas')||[];if(!rs.length){c.textContent='Todavía no hay recetas.';return}
-  rs.forEach(r=>{const d=document.createElement('details'),s=document.createElement('summary'),u=document.createElement('ul');s.textContent=`${r.paciente} · ${r.fecha}`;
+  rs.forEach(r=>{const d=document.createElement('details'),s=document.createElement('summary'),u=document.createElement('ul');s.textContent=`${pacLinea(r.paciente,r.edad)} · ${r.fecha}`;
     r.lineas.forEach(l=>{const li=document.createElement('li');li.textContent=l;u.append(li)});d.append(s,u);
     if(r.placas&&r.placas.length){const p=document.createElement('div');p.className='placas';p.innerHTML=r.placas.map(figPlaca).join('');d.append(p)}
     const a=document.createElement('div');a.className='acc';const b=document.createElement('button');b.className='chip azul';b.textContent='Compartir';
