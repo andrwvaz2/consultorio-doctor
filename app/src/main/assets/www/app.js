@@ -197,13 +197,30 @@ async function recetaPNG(s={paciente,lineas,placas,fecha,firma}){const {paciente
   x.strokeStyle='#4aa8e0';x.lineWidth=5;x.beginPath();x.moveTo(fx-10,y+fh+8);x.lineTo(fx+fw+10,y+fh+4);x.stroke();
   x.save();x.translate(W-M-30,y+fh+66);x.rotate(-.05);x.textAlign='right';x.fillStyle='#4aa8e0';x.font='64px Gochi';x.fillText('Dr. '+cfg.nombre.replace(/^(doctor|doctora|dr\.?|dra\.?)\s+/i,'').slice(0,14),0,0);x.restore();
   return cv.toDataURL('image/png')}
+// Navegadores viejos / integrados (Facebook, etc.) no traen roundRect: sin él la receta ni se dibujaba.
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+  r=Math.min(Array.isArray(r)?r[0]||0:r||0,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+const enAppIntegrada=()=>/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Snapchat|TikTok|Line\/|Twitter/i.test(navigator.userAgent);
+// Última red de seguridad: mostrar el archivo en pantalla para guardarlo a mano (nunca un callejón sin salida)
+function modalGuardar(url,nombre,mime,datos){document.querySelector('.modal-guardar')?.remove();
+  const m=document.createElement('div');m.className='modal-guardar';const c=document.createElement('div');c.className='caja';
+  const t=document.createElement('p');const esImg=mime.startsWith('image/');
+  t.textContent=esImg?'Mantén presionada la imagen para guardarla o compartirla':'Copia este texto y guárdalo en un lugar seguro (por ejemplo, en una nota)';c.append(t);
+  if(esImg){const i=document.createElement('img');i.src=url;i.alt=nombre;c.append(i)}else{const x=document.createElement('textarea');x.readOnly=true;x.value=datos;x.onfocus=()=>x.select();c.append(x)}
+  const b=document.createElement('button');b.className='chip';b.textContent='Cerrar';b.onclick=()=>{m.remove();URL.revokeObjectURL(url)};c.append(b);m.append(c);document.body.append(m)}
+// Capas: 1) hoja de compartir con archivo  2) descarga (no en apps integradas, donde falla en silencio)  3) abrir en pestaña nueva  4) modal. Nunca lanza.
 async function compartirPNG(dataUrl,nombre,mime='image/png'){const b64=dataUrl.split(',')[1];
   if(window.Consultorio&&Consultorio.compartir){Consultorio.compartir(b64,nombre,mime);return}
-  try{ // iOS/Android web: hoja de compartir del sistema si acepta archivos
-    const bin=atob(b64),u8=Uint8Array.from(bin,c=>c.charCodeAt(0)),file=new File([u8],nombre,{type:mime});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
-  }catch(e){if(e&&e.name==='AbortError')return} // el usuario cerró la hoja: no descargar
-  const a=document.createElement('a');a.href=dataUrl;a.download=nombre;document.body.append(a);a.click();a.remove()} // navegador de escritorio: descarga
+  let blob=null,file=null;
+  try{blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:mime})}catch{}
+  try{file=blob&&new File([blob],nombre,{type:mime})}catch{}
+  try{if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
+  catch(e){if(e&&e.name==='AbortError')return} // cancelar no es un error; cualquier otro fallo sigue a la siguiente capa
+  const url=blob?URL.createObjectURL(blob):dataUrl;
+  if(!enAppIntegrada()){try{const a=document.createElement('a');a.href=url;a.download=nombre;document.body.append(a);a.click();a.remove();return}catch{}}
+  let w=null;try{w=window.open(url,'_blank')}catch{}
+  if(w)return;
+  modalGuardar(url,nombre,mime,mime.startsWith('image/')?'':decodeURIComponent(escape(atob(b64))))}
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'x';
 $('#compartir').onclick=async()=>{if(!firma.length)return pideFirma();$('#msg').textContent='Preparando la receta…';
   try{const png=await recetaPNG();window.__ultimaReceta=png;await compartirPNG(png,`receta-${slug(paciente)}-${new Date().toISOString().slice(0,10)}.png`);$('#msg').textContent='¡Receta lista para compartir!'}
