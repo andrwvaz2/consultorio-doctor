@@ -112,6 +112,10 @@ Si en casa les gustaría jugar a algún oficio en particular, pueden [abrir un i
 <p>Si les sirvió y quieren invitarme un café:</p>
 
 <p>
+  <a href="https://ko-fi.com/andrwv"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/marca/kofi-quieto.png"><img src="docs/marca/kofi.gif" alt="Taza de Ko-fi" width="96" height="96"></picture></a>
+</p>
+
+<p>
   <a href="https://ko-fi.com/andrwv"><img src="docs/marca/kofi-cafe.png" alt="Invitar un café en ko-fi.com/andrwv" height="68"></a>
 </p>
 
