@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Doctor">
-<title>Cuando sea grande: Doctor</title>
+<meta name="apple-mobile-web-app-title" content="Cuando sea grande">
+<title>Cuando sea grande</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="crayon" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
@@ -22,11 +22,11 @@
 <main id="bienvenida" class="pantalla">
   <div class="eyebrow">BIENVENIDOS</div>
   <div class="aro"><img src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'"><svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
+  <img class="bien-corazon" id="bienCorazon" src="corazon.svg" alt="Corazón dibujado por un niño" width="90" height="80">
   <h2>Hecho por un papá para su hijo.</h2>
   <p class="bien-msg">Si les sirvió, invítenme un café.</p>
   <p class="bien-fam">Este juego es para jugar en familia: sin anuncios, sin compras, y sus datos se quedan en el dispositivo.</p>
   <button class="pill" id="bienOk">A jugar</button>
-  <button type="button" class="chip verde" id="kofiB">Invitar un café (Ko-fi)</button>
 </main>
 
 <main id="setup" class="pantalla">
@@ -49,30 +49,38 @@
 </main>
 
 <main id="home" class="pantalla activa">
-  <div class="aro"><img id="logoImg" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
-    <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
-  <div class="eyebrow marca">Cuando sea grande: Doctor</div>
-  <h1 class="gigante manuscrito" id="hNombre"></h1>
-  <p class="lema" id="hLema"></p>
-  <button class="pill" data-ir="espera">A curar pacientes</button>
-  <nav class="enlaces"><a data-ir="estrellas">Estrellitas <b id="nEstrellas">0</b></a><a data-ir="recetas">Recetas</a><a id="mudo"></a><a id="irAjustes">Ajustes</a></nav>
+  <h1 class="marca-home"><img src="logo-csg.svg" alt="Cuando sea grande" width="1020" height="345"></h1>
+  <p class="pregunta">¿Qué quieres ser hoy?</p>
+  <div class="cartas oficios" id="oficios">
+    <button type="button" class="carta oficio" id="oDoctor"><img src="oficio-doctor.svg" alt="" width="112" height="112"><span>Doctor</span></button>
+    <button type="button" class="carta oficio" id="oVet"><img src="oficio-veterinario.svg" alt="" width="112" height="112"><span>Veterinario</span></button>
+  </div>
+  <nav class="enlaces quieto"><a data-ir="recetas">Recetas</a><a id="mudo"></a><a id="irAjustes">Ajustes</a></nav>
 </main>
 
 <main id="espera" class="pantalla">
   <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="cab-oficio"><div class="aro chico"><img id="esperaLogo" src="logo.png" alt=""><svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div><div class="cab-txt"><div class="eyebrow" id="esperaEy"></div><div class="manuscrito nombre-oficio" id="esperaNom"></div></div></div>
   <div class="eyebrow">SALA DE ESPERA</div>
-  <h2>¿Quién es el paciente?</h2>
+  <h2 id="esperaTit">¿Quién es el paciente?</h2>
   <div class="cartas pacs" id="pacientes"></div>
 </main>
 
 <main id="sintomas" class="pantalla">
   <button class="atras" data-ir="espera" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <div class="eyebrow">TURNO <b id="nTurno"></b></div>
-  <h2>¿Qué le duele a <span id="nomPac"></span>?</h2>
+  <h2>¿<span id="sintQ">Qué le duele</span> a <span id="nomPac"></span>?</h2>
   <div class="cartas cuatro" id="grid"></div>
   <p class="nota" id="notaPlacas"></p>
-  <nav class="enlaces"><a id="corazon">Escuchar corazón</a><a id="irRayos">Rayos X</a></nav>
+  <nav class="enlaces"><a id="corazon">Escuchar corazón</a><a id="irRevision" hidden>Revisión</a><a id="irRayos">Rayos X</a></nav>
   <button class="pill" id="aTrat">Elegir tratamiento</button>
+</main>
+
+<main id="revision" class="pantalla">
+  <button class="atras" data-ir="sintomas" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div class="eyebrow">REVISIÓN</div>
+  <h2>¿Qué revisamos de <span id="nomPac3"></span>?</h2>
+  <div class="cartas tres" id="gridRev"></div>
 </main>
 
 <main id="tratamiento" class="pantalla">
@@ -100,8 +108,8 @@
   <div class="papel" id="papel">
     <div class="cab"><div class="aro chico"><img id="rLogo" src="logo.png" alt="" onerror="this.onerror=null;this.src='logo.svg'">
       <svg class="anillo" viewBox="0 0 100 100" style="filter:url(#crayon)"><path d="M50 4C76 3 97 24 96 50C97 77 75 97 49 96C23 97 3 76 4 50C3 24 24 5 50 4Z" fill="none" stroke="#ffc933" stroke-width="7"/><path d="M50 8C74 8 92 27 92 50C92 73 73 92 50 92C26 92 8 73 8 50C8 27 27 9 50 8Z" fill="none" stroke="#ef5b4b" stroke-width="5.5"/><path d="M50 12C71 11 88 29 88 50C88 70 70 88 50 88C30 88 12 71 12 50C12 30 29 12 50 12Z" fill="none" stroke="#4aa8e0" stroke-width="3.5"/></svg></div>
-      <div><div class="eyebrow">CONSULTORIO</div><h3 class="manuscrito" id="rNombre"></h3><p class="lema" id="rLema"></p></div></div>
-    <div class="datos"><span>Paciente: <button type="button" class="pac-edit" id="rPacBtn" aria-label="Cambiar nombre o edad del paciente"><b id="rPac"></b><b id="rEdad"></b><svg class="lapiz" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L16 4L20 8L9 19Z"/><path d="M14 6L18 10"/></svg></button></span><span id="rFecha"></span></div>
+      <div><div class="eyebrow" id="rEy">CONSULTORIO</div><h3 class="manuscrito" id="rNombre"></h3><p class="lema" id="rLema"></p></div></div>
+    <div class="datos"><span><span id="rPacEt">Paciente:</span> <button type="button" class="pac-edit" id="rPacBtn" aria-label="Cambiar nombre o edad del paciente"><b id="rPac"></b><b id="rEdad"></b><svg class="lapiz" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15L16 4L20 8L9 19Z"/><path d="M14 6L18 10"/></svg></button></span><span id="rFecha"></span></div>
     <div class="rx">Rx</div>
     <ul id="rLineas"></ul>
     <div id="rPlacas" class="placas"></div>
@@ -112,11 +120,6 @@
   <p id="msg" class="msg"></p>
   <button class="pill" id="curado">Paciente curado</button>
   <nav class="enlaces"><a id="compartir">Compartir receta</a><a id="imprimir">Imprimir receta</a></nav>
-</main>
-
-<main id="estrellas" class="pantalla">
-  <button class="atras" data-ir="home" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
-  <div class="eyebrow">ESTRELLITAS</div><h2 id="nEstrellas2"></h2><div id="estrellasLista" class="estrellas"></div>
 </main>
 
 <main id="recetas" class="pantalla">
@@ -134,7 +137,7 @@
 <main id="acerca" class="pantalla">
   <button class="atras" data-ir="ajustes" aria-label="Volver a Ajustes"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <div class="eyebrow">SOLO PARA PAPÁS</div><h2>Acerca de</h2>
-  <img class="marca-img" src="marca.svg" alt="Cuando sea grande: un niño se mide junto a un crayón gigante">
+  <img class="marca-img" loading="lazy" src="marca.svg" alt="Cuando sea grande: un niño se mide junto a un crayón gigante">
   <div class="texto-acerca">
     <p>No voy a afirmar que esta aplicación hará más listo a su hijo. No lo sé. Nadie puede asegurarlo desde una pantalla.</p>
     <p>Lo que sí sé es que mi hijo disfruta jugando a ser doctor, y que quise darle un lugar tranquilo para hacerlo: sin anuncios, sin cuentas y sin rastreo.</p>
@@ -142,7 +145,7 @@
     <p class="aparte"><b>Internet, con franqueza.</b> En Android, una vez al día, la aplicación consulta si existe una versión nueva. Nada más sale del dispositivo, salvo lo que usted decida compartir; esa consulta no lleva nada de lo que usted o su hijo hayan escrito. Como en cualquier consulta por internet, el servidor que responde (GitHub) ve la dirección de red del aparato. La versión web solo descarga sus archivos del sitio donde está publicada.</p>
     <p class="firma-papa">— Un papá</p>
   </div>
-  <div class="kofi"><p>Hecho por un papá para su hijo. Si les sirvió, invítenme un café.</p><button type="button" class="chip verde" id="kofi">Invitar un café (Ko-fi)</button><p class="chico">Es opcional y la aplicación sigue igual.</p></div>
+  <div class="kofi"><p>Hecho por un papá para su hijo. Si les sirvió, invítenme un café.</p><picture><source media="(prefers-reduced-motion: reduce)" srcset="kofi-quieto.png"><img class="kofi-gif" loading="lazy" src="kofi.gif" alt="" width="96" height="96"></picture><button type="button" class="chip verde" id="kofi">Invitar un café (Ko-fi)</button><p class="chico">Es opcional y la aplicación sigue igual.</p></div>
   <p class="chico" id="verTxt"></p>
 </main>
 
@@ -162,12 +165,13 @@
   <nav class="enlaces"><a id="lcCancel">Cancelar</a></nav>
 </main>
 
+<div id="ano" class="overlay ano" hidden><div class="estrellitas" id="anoEstrellas" aria-hidden="true"></div><div id="anoTxt">¡Feliz Año Nuevo!</div></div>
 <div id="overlay" class="overlay"><div id="ovIcono"></div><div id="ovTexto"></div></div>
 <canvas id="confeti"></canvas>
 <input type="file" id="fotoIn" accept="image/*" hidden><input type="file" id="cfgIn" accept=".json,application/json" hidden>
 <div class="editor-pac" id="edPac" hidden><div class="caja"><label for="edNom">Nombre del paciente</label><input type="text" id="edNom" maxlength="24" autocomplete="off">
 <label for="edEdad">Edad (opcional)</label><input type="text" id="edEdad" maxlength="12" autocomplete="off" inputmode="text" placeholder="Ej. 4">
 <div class="acciones"><button type="button" class="chip verde" id="edOk">Listo</button><button type="button" class="chip" id="edNo">Cancelar</button></div></div></div>
-<script src="dibujos.js"></script><script src="sonidos.js"></script><script src="app.js"></script>
+<script src="dibujos.js"></script><script src="veterinario.js"></script><script src="sonidos.js"></script><script src="app.js"></script>
 <script>/* PWA: solo en https y nunca dentro de la app Android (ahí hay puentes nativos y el origen también es https) */
 if(location.protocol==="https:"&&"serviceWorker" in navigator&&!window.Consultorio&&!window.DoctorCam)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

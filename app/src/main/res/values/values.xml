@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Consultorio</string>
+    <string name="app_name">Cuando sea grande</string>
+    <color name="icono_fondo">#FFFAF0</color>
     <color name="tema">#FFFAF0</color>
     <style name="Consultorio" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowBackground">@color/tema</item>

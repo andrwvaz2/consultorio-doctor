@@ -99,7 +99,7 @@ Una sola base web sin dependencias que sirve tanto para el APK de Android como p
 
 ## Lo que se viene
 
-Esta es la primera app de la serie *Cuando sea grande*. Más adelante irán llegando otros oficios dentro de esta misma app —veterinario, restaurante, taller, bombero y más—, elegidos según lo que pidan las familias y sin prometer fechas.
+Esta es la primera app de la serie *Cuando sea grande*. Con la versión 1.5 ya llegó el Veterinario, dentro de esta misma app. Más adelante irán llegando otros oficios —restaurante, taller, bombero y más—, elegidos según lo que pidan las familias y sin prometer fechas.
 
 También vamos a sumar un corazón dibujado por un niño al aviso de bienvenida de la app.
 

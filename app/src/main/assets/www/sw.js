@@ -1,7 +1,7 @@
 // Service worker de la versión web (PWA). Sube VERSION cada vez que cambie cualquier archivo de la app.
-const VERSION = '1.3.1';
+const VERSION = '1.5.0';
 const CACHE = 'consultorio-' + VERSION;
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'dibujos.js', 'sonidos.js', 'logo.png', 'logo.svg', 'marca.svg', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'dibujos.js', 'sonidos.js', 'veterinario.js', 'oficio-doctor.svg', 'oficio-veterinario.svg', 'logo-csg.svg', 'logo.png', 'logo.svg', 'marca.svg', 'corazon.svg', 'kofi.gif', 'kofi-quieto.png', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'fonts/GochiHand-Regular.ttf', 'fonts/PatrickHand-Regular.ttf'];
 // un archivo faltante (404) no debe impedir instalar el resto

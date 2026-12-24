@@ -21,6 +21,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -31,6 +37,9 @@ public class MainActivity extends Activity {
     static final String HOST = "consultorio.local";
     static final String BASE = "https://" + HOST + "/";
     static final int REQ_ARCHIVO = 7;
+    static final String REPO = "andrwvaz2/consultorio-doctor";
+    static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    static final String PAGINA = "https://github.com/" + REPO + "/";
 
     private WebView web;
     private Camara camara;
@@ -44,6 +53,9 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
@@ -78,6 +90,35 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(BASE);
+        buscaVersion();
+    }
+
+    // Única salida a la red de la app: GET anónimo al último release, como máximo 1 vez al día; cualquier fallo se ignora en silencio.
+    private void buscaVersion() {
+        SharedPreferences sp = getSharedPreferences("version", MODE_PRIVATE);
+        long ahora = System.currentTimeMillis();
+        if (ahora - sp.getLong("intento", 0) < 24L * 3600 * 1000) return;
+        sp.edit().putLong("intento", ahora).apply();
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setRequestProperty("User-Agent", "Consultorio-Android");
+                if (c.getResponseCode() != 200) return;
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                try (InputStream in = c.getInputStream()) {
+                    byte[] b = new byte[4096]; int n;
+                    while ((n = in.read(b)) > 0 && o.size() < 300000) o.write(b, 0, n);
+                }
+                JSONObject r = new JSONObject(o.toString("UTF-8"));
+                String tag = r.getString("tag_name");
+                if (tag.length() > 40) return;
+                sp.edit().putString("tag", tag).apply();
+                runOnUiThread(() -> web.evaluateJavascript("window.hayVersion&&hayVersion(" + JSONObject.quote(tag) + "," + JSONObject.quote(PAGINA + "releases/latest") + ")", null));
+            } catch (Exception e) { /* sin red o respuesta rara: no pasa nada */ }
+        }).start();
     }
 
     static String mime(String p) {
@@ -85,12 +126,25 @@ public class MainActivity extends Activity {
         if (p.endsWith(".js")) return "application/javascript";
         if (p.endsWith(".css")) return "text/css";
         if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".gif")) return "image/gif";
         if (p.endsWith(".svg")) return "image/svg+xml";
         if (p.endsWith(".ttf")) return "font/ttf";
         return "application/octet-stream";
     }
 
     class Puente {
+        @JavascriptInterface public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+        }
+        // Último tag conocido (de una consulta anterior), para mostrar el aviso sin red.
+        @JavascriptInterface public String novedad() {
+            String t = getSharedPreferences("version", MODE_PRIVATE).getString("tag", null);
+            return t == null ? "" : new JSONArray().put(t).put(PAGINA + "releases/latest").toString();
+        }
+        @JavascriptInterface public void abrir(String url) {
+            if (url == null || !(url.startsWith(PAGINA) || url.equals("https://ko-fi.com/andrwv"))) return; // solo la página del proyecto y el Ko-fi (ambos tras el PIN)
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { } });
+        }
         @JavascriptInterface public void compartir(String b64, String nombre, String mime) {
             try {
                 File dir = new File(getCacheDir(), "share");

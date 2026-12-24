@@ -1,6 +1,6 @@
 {
-  "name": "Cuando sea grande: Doctor",
-  "short_name": "Doctor",
+  "name": "Cuando sea grande",
+  "short_name": "Cuando sea grande",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
