@@ -136,3 +136,12 @@ Si en casa les gustaría jugar a algún oficio en particular, pueden [abrir un i
 *que son la razón de todo esto, y los mejores pacientes del consultorio.*
 
 </div>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/mostaza/mostaza-claro.svg">
+    <img src=".github/mostaza/mostaza-color.svg" alt="Mostaza" width="160">
+  </picture>
+  <br>
+  <sub>una app de Mostaza · De lo pequeño, fruto</sub>
+</p>
